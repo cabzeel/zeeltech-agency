@@ -54,8 +54,8 @@ export default function Blog() {
   return (
     <PageWrapper>
       <Helmet>
-        <title>Blog – Zeeltech Agency</title>
-        <meta name="description" content="Insights, tutorials, and industry deep-dives from the Zeeltech team on web development, design, and digital growth." />
+        <title>Field Notes & Practical Guides | ZeelTech Solutions</title>
+        <meta name="description" content="Practical guidance for service businesses on websites, lead capture, local visibility and the systems behind customer enquiries." />
       </Helmet>
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
@@ -63,12 +63,12 @@ export default function Blog() {
         <div className="page-hero__glow" />
         <div className="container page-hero__inner">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="section-label" style={{ justifyContent: "center" }}>The Blog</span>
+            <span className="section-label" style={{ justifyContent: "center" }}>Field notes</span>
             <h1 style={{ maxWidth: 600, margin: "0 auto 1.5rem" }}>
-              Ideas, Insights &amp; <span className="gold-gradient">Deep Dives</span>
+              Practical ideas.<br /><span className="gold-gradient">Useful systems.</span>
             </h1>
             <p style={{ maxWidth: 480, margin: "0 auto 2.5rem", fontSize: "1.05rem" }}>
-              Practical writing on web development, design trends, digital marketing, and building products that matter.
+              Clear explanations of what makes a service-business website useful, how enquiries get captured and what to consider before investing in software.
             </p>
             <div className="search-wrap">
               <FiSearch className="search-wrap__icon" />
