@@ -36,6 +36,13 @@ app.use('/api/v1/testimonials',  require('./src/routes/testimonialRoutes'));
 app.use('/api/v1/pricing',       require('./src/routes/pricingRoutes'));
 app.use('/api/v1/subscribers',   require('./src/routes/subscriberRoutes'));
 
+// ─── Lightweight region hint (country only; no IP is stored) ────────────────
+app.get('/api/v1/region', (req, res) => {
+  const country = String(req.headers['x-vercel-ip-country'] || req.headers['cf-ipcountry'] || '').toUpperCase();
+  res.set('Cache-Control', 'private, max-age=300');
+  res.json({ success: true, country: /^[A-Z]{2}$/.test(country) ? country : null });
+});
+
 // ─── Health Check ────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
   res.json({ success: true, message: 'Zeeltech Agency API is live 🚀', version: 'v1' });
