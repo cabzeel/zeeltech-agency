@@ -59,7 +59,8 @@ const FIELDS = {
     { k: "coverImage",label: "Cover Image URL", type: "text", req: true, span: true },
     { k: "category",  label: "Category ID", type: "text",     req: true },
     { k: "tags",      label: "Tags (comma-separated)", type: "text", span: true },
-    { k: "status",    label: "Status",      type: "select",   opts: ["draft","published","archived"] },
+    { k: "status",    label: "Status",      type: "select",   opts: ["draft","scheduled","published","archived"] },
+    { k: "scheduledAt", label: "Publish date & time", type: "datetime-local", hint: "Required for scheduled posts" },
     { k: "isFeatured",label: "Featured",    type: "bool" },
   ],
   categories: [
@@ -299,6 +300,7 @@ function RecordForm({ resource, init, onSubmit, onCancel, saving }) {
       else if (f.k === "features" && Array.isArray(init?.features)) d[f.k] = init.features.join("\n");
       else if (f.k === "tools" && Array.isArray(init?.tools)) d[f.k] = init.tools.join(", ");
       else if (f.k === "tags" && Array.isArray(init?.tags)) d[f.k] = init.tags.join(", ");
+      else if (f.type === "datetime-local" && init?.[f.k]) d[f.k] = new Date(init[f.k]).toISOString().slice(0, 16);
       else d[f.k] = init?.[f.k] ?? "";
     });
     return d;
@@ -306,6 +308,8 @@ function RecordForm({ resource, init, onSubmit, onCancel, saving }) {
 
   const submit = () => {
     const out = { ...form };
+    if (out.scheduledAt) out.scheduledAt = new Date(out.scheduledAt).toISOString();
+    else if (resource === "blogs") out.scheduledAt = null;
     if (typeof out.features === "string") out.features = out.features.split("\n").map(s => s.trim()).filter(Boolean);
     if (typeof out.tools === "string") out.tools = out.tools.split(",").map(s => s.trim()).filter(Boolean);
     if (typeof out.tags === "string") out.tags = out.tags.split(",").map(s => s.trim()).filter(Boolean);

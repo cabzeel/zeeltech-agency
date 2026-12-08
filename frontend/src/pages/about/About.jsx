@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { motion, useReducedMotion } from "framer-motion";
 import { FiArrowUpRight, FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
 import PageWrapper from "../../components/ui/PageWrapper";
+import founderPortrait from "../../assets/founder-portrait.jpg";
 import "./About.css";
 
 const principles = [
@@ -45,7 +46,7 @@ export default function About() {
         <section className="zt-about-founder">
           <div className="zt-about-founder__visual">
             <motion.div className="zt-about-founder__photo-wrap" {...reveal()}>
-              <div className="zt-about-founder__photo zt-about-founder__photo--placeholder" role="img" aria-label="Founder portrait asset pending upload"><span>TCY</span><small>FOUNDER / LEAD DEVELOPER</small></div>
+              <img className="zt-about-founder__photo" src={founderPortrait} alt="Timchia Cabzeel Yong, founder and lead developer at ZeelTech Solutions" loading="lazy" />
               <span className="zt-about-founder__photo-label">FOUNDER PORTRAIT / 2026</span>
             </motion.div>
             <div className="zt-about-founder__side-note">INDEPENDENT THINKING. PRACTICAL ENGINEERING.</div>

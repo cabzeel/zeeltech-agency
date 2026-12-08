@@ -10,6 +10,10 @@ exports.createBlog = async (req, res, next) => {
     if (!req.body.slug) req.body.slug = slugify(req.body.title);
     if (req.body.content) req.body.readTime = calcReadTime(req.body.content);
     if (req.body.status === 'published') req.body.publishedAt = new Date();
+    if (req.body.status !== 'scheduled') req.body.scheduledAt = null;
+    if (req.body.status === 'scheduled' && !req.body.scheduledAt) {
+      const e = new Error('Choose a publication date and time'); e.statusCode = 400; return next(e);
+    }
     const blog = await Blog.create(req.body);
     res.status(201).json({ success: true, data: blog });
   } catch (error) { next(error); }
@@ -72,15 +76,34 @@ exports.getBlogBySlug = async (req, res, next) => {
 
 exports.updateBlog = async (req, res, next) => {
   try {
+    const existing = await Blog.findById(req.params.id);
+    if (!existing) { const e = new Error('Blog not found'); e.statusCode = 404; return next(e); }
     if (req.body.title && !req.body.slug) req.body.slug = slugify(req.body.title);
     if (req.body.content) req.body.readTime = calcReadTime(req.body.content);
-    if (req.body.status === 'published') {
-      const existing = await Blog.findById(req.params.id);
-      if (existing && existing.status !== 'published') req.body.publishedAt = new Date();
+    if (req.body.status === 'scheduled' && !req.body.scheduledAt && !existing.scheduledAt) {
+      const e = new Error('Choose a publication date and time'); e.statusCode = 400; return next(e);
+    }
+    if (req.body.status === 'published' && existing.status !== 'published') req.body.publishedAt = new Date();
+    if (req.body.status && req.body.status !== 'scheduled') req.body.scheduledAt = null;
+    const contentChanged = ['title', 'excerpt', 'content', 'coverImage'].some(
+      key => req.body[key] !== undefined && req.body[key] !== existing[key]
+    );
+    if (contentChanged) {
+      existing.revisions.push({ title: existing.title, excerpt: existing.excerpt, content: existing.content,
+        coverImage: existing.coverImage, editedBy: req.user._id, editedAt: new Date() });
+      if (existing.revisions.length > 20) existing.revisions.shift();
+      await existing.save();
     }
     const blog = await Blog.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-    if (!blog) { const e = new Error('Blog not found'); e.statusCode = 404; return next(e); }
     res.status(200).json({ success: true, data: blog });
+  } catch (error) { next(error); }
+};
+
+exports.getBlogRevisions = async (req, res, next) => {
+  try {
+    const blog = await Blog.findById(req.params.id).select('revisions');
+    if (!blog) { const e = new Error('Blog not found'); e.statusCode = 404; return next(e); }
+    res.status(200).json({ success: true, count: blog.revisions.length, data: blog.revisions });
   } catch (error) { next(error); }
 };
 

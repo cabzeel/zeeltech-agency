@@ -45,7 +45,7 @@ const blogSchema = new Schema({
     },
     status: {
         type: String,
-        enum: ['draft', 'published', 'archived'],
+        enum: ['draft', 'scheduled', 'published', 'archived'],
         default: 'draft'
     },
     isFeatured: {
@@ -62,6 +62,12 @@ const blogSchema = new Schema({
     comments: [{
         type: Schema.Types.ObjectId,
         ref: 'Comment'
+    }],
+    scheduledAt: { type: Date, default: null },
+    revisions: [{
+        title: String, excerpt: String, content: String, coverImage: String,
+        editedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+        editedAt: { type: Date, default: Date.now }
     }],
     publishedAt: {
         type: Date
