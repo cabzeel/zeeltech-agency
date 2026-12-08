@@ -7,7 +7,7 @@ import "./Navbar.css";
 const links = [
   { to: "/services", label: "Capabilities" },
   { to: "/projects", label: "Selected work" },
-  { to: "/about", label: "Studio" },
+  { to: "/about", label: "About" },
   { to: "/blog", label: "Insights" },
 ];
 
