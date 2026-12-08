@@ -1,627 +1,140 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { Helmet } from "react-helmet-async";
-import {
-  FiArrowRight,
-  FiArrowUpRight,
-  FiCode,
-  FiLayout,
-  FiTrendingUp,
-  FiShield,
-  FiCheckCircle,
-  FiChevronDown,
-  FiPhone,
-  FiMapPin,
-  FiZap,
-} from "react-icons/fi";
-
-import "./Home.css";
-import PageWrapper from "../../components/ui/PageWrapper";
+import { motion, useReducedMotion } from "framer-motion";
+import { FiArrowUpRight, FiArrowRight, FiCode, FiLayers, FiGitBranch, FiDatabase, FiShoppingBag, FiCalendar, FiActivity } from "react-icons/fi";
 import api from "../../utils/api";
-import { TRUST_ITEMS, TICKER_ITEMS, PROOF_STATS, PROBLEM_ITEMS, AUDIT_ITEMS } from "../../data/home.data";
-import { FAQ_DATA, INDUSTRIES, SERVICE_FALLBACKS, ICON_MAP } from "../../data/home.data";
+import "./Home.css";
 
+const capabilities = [
+  { n: "01", title: "Digital experiences", text: "Websites and interfaces that make complex businesses easier to understand, trust and choose.", icon: FiLayers, tags: ["Web design", "Frontend engineering", "Motion"] },
+  { n: "02", title: "Custom applications", text: "Purpose-built software for the workflows, permissions and decisions that off-the-shelf tools cannot handle.", icon: FiCode, tags: ["Web applications", "Dashboards", "Business tools"] },
+  { n: "03", title: "Commerce & transactions", text: "Ordering, booking and payment experiences connected to the systems that run behind them.", icon: FiShoppingBag, tags: ["E-commerce", "Booking", "Payments"] },
+  { n: "04", title: "Backend & integrations", text: "APIs, data models and integrations that make products dependable beyond the interface.", icon: FiGitBranch, tags: ["APIs", "Databases", "Automation"] },
+];
 
-/* ─── SECTION HEADER ─────────────────────────────────────────────────── */
-function SectionHead({ num, label, title, serif, subtitle, center }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  return (
-    <div
-      ref={ref}
-      className={`section-head${center ? " section-head--center" : ""}`}
-    >
-      <div className="rule-divider">
-        <div className="bracket-label">{label}</div>
-        {num && (
-          <span className="section-num">{num}</span>
-        )}
-      </div>
-      <motion.h2
-        className={`section-head__h2${subtitle ? " section-head__h2--with-sub" : ""}`}
-        initial={{ opacity: 0, y: 20 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6 }}
-      >
-        {title}
-        {serif && (
-          <em className="section-head__serif"> {serif}</em>
-        )}
-      </motion.h2>
-      {subtitle && (
-        <p className={`section-head__sub${center ? " section-head__sub--center" : ""}`}>
-          {subtitle}
-        </p>
-      )}
-    </div>
-  );
+const systems = [
+  { title: "Ordering systems", type: "TRANSACTIONAL WORKFLOWS", icon: FiShoppingBag, description: "From product discovery to order submission, payment and fulfilment." },
+  { title: "Booking platforms", type: "SCHEDULING & RESERVATIONS", icon: FiCalendar, description: "Availability, reservations and customer journeys built around real operations." },
+  { title: "Business applications", type: "INTERNAL OPERATIONS", icon: FiActivity, description: "Purpose-built interfaces for managing information, teams and workflows." },
+  { title: "Commerce platforms", type: "DIGITAL COMMERCE", icon: FiDatabase, description: "Product catalogues, customer accounts and connected transaction flows." },
+];
+
+const fallbackProjects = [
+  { title: "Comfort's African Chops", category: "Ordering experience", image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=85", slug: null, label: "DEMONSTRATION" },
+  { title: "Fako Grand Hotel", category: "Hospitality experience", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=85", slug: null, label: "PROJECT" },
+  { title: "ZeelTech HVAC", category: "Lead generation system", image: "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1200&q=85", slug: null, label: "DEMONSTRATION" },
+];
+
+function Reveal({ children, className = "", delay = 0 }) {
+  const reduce = useReducedMotion();
+  return <motion.div className={className} initial={reduce ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={{ duration: reduce ? 0 : 0.7, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
 }
 
-/* ─── FAQ ACCORDION ──────────────────────────────────────────────────── */
-function FAQAccordion() {
-  const [open, setOpen] = useState(null);
-  return (
-    <div className="faq-border">
-      {FAQ_DATA.map((item, i) => (
-        <div key={i} className="faq-item">
-          <button
-            className="faq-trigger"
-            onClick={() => setOpen(open === i ? null : i)}
-          >
-            <span>{item.q}</span>
-            <FiChevronDown
-              className={`faq-chevron${open === i ? " faq-chevron--open" : ""}`}
-            />
-          </button>
-          <div className={`faq-body${open === i ? " open" : ""}`}>{item.a}</div>
-        </div>
-      ))}
-    </div>
-  );
+function SectionIndex({ children }) {
+  return <div className="zt-index"><span />{children}</div>;
 }
 
-/* ─── MAIN COMPONENT ─────────────────────────────────────────────────── */
 export default function Home() {
-  const [services, setServices]         = useState([]);
-  const [testimonials, setTestimonials] = useState([]);
-  const [projects, setProjects]         = useState([]);
-  const { scrollY } = useScroll();
-  const heroY = useTransform(scrollY, [0, 600], [0, 70]);
+  const [projects, setProjects] = useState([]);
+  const [services, setServices] = useState([]);
 
   useEffect(() => {
-    api.get("/services?status=active&limit=3").then((r) => setServices(r.data.data)).catch(() => {});
-    api.get("/testimonials?status=approved&isFeatured=true").then((r) => setTestimonials(r.data.data)).catch(() => {});
-    api.get("/projects?isFeatured=true&limit=2").then((r) => setProjects(r.data.data)).catch(() => {});
+    api.get("/projects?isFeatured=true&limit=3").then(r => setProjects(r.data?.data || [])).catch(() => {});
+    api.get("/services?status=active&limit=4").then(r => setServices(r.data?.data || [])).catch(() => {});
   }, []);
 
-  const displayServices = services.length ? services.slice(0, 3) : SERVICE_FALLBACKS;
+  const work = projects.length ? projects.slice(0, 3).map((p, i) => ({
+    title: p.title,
+    category: p.category?.name || p.category || "Digital project",
+    image: p.coverImage || p.imgUrl || fallbackProjects[i]?.image,
+    slug: p.slug,
+    label: p.projectType === "concept" ? "CONCEPT" : p.projectType === "internal" ? "INTERNAL" : "PROJECT",
+  })) : fallbackProjects;
 
   return (
-    <PageWrapper className="home-page">
+    <main className="zt-home">
       <Helmet>
-        <title>Contractor Website Design That Generates Leads | ZeelTech Solutions</title>
-        <meta name="description" content="ZeelTech builds lead-generating websites for fire protection, commercial cleaning, and facility service companies. Custom sites with local SEO, quote funnels, and credibility-first design. Free website audit." />
+        <title>ZeelTech Solutions | Digital Experiences & Custom Software</title>
+        <meta name="description" content="ZeelTech designs digital experiences and engineers the systems behind them: websites, custom applications, commerce platforms and backend integrations." />
         <link rel="canonical" href="https://zeeltechsolutions.com/" />
       </Helmet>
 
-      {/* ── HERO ─────────────────────────────────────────────────────── */}
-      <section className="hero">
-        <div className="hero__grid-bg" />
-        <div className="hero__vignette" />
-        <div className="hero__orb" />
-
-        <span className="hero-mark hero__mark--tl">x: 0.00</span>
-        <span className="hero-mark hero__mark--tr">y: 0.00</span>
-        <span className="hero-mark hero__mark--bl">ZT.2026</span>
-
-        <div className="hero__corner hero__corner--tl" />
-        <div className="hero__corner hero__corner--tr" />
-        <div className="hero__corner hero__corner--bl" />
-        <div className="hero__corner hero__corner--br" />
-
-        <div className="container hero__inner">
-          <motion.div style={{ y: heroY }}>
-            {/* Badge */}
-            <motion.div
-              className="hero__badge"
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <span className="hero__badge-text">
-                <span className="hero__badge-dot" />
-                Specializing in commercial service contractors
-              </span>
-            </motion.div>
-
-            {/* Headline */}
-            <motion.h1
-              className="hero__h1"
-              initial={{ opacity: 0, y: 32 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-            >
-              Websites That
-              <br />
-              <em className="hero__h1-serif">Win Contracts</em>
-              <br />
-              For Your Service Business
-            </motion.h1>
-
-            {/* Sub */}
-            <motion.p
-              className="hero__sub"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-            >
-              Fire protection, commercial cleaning, and facility service companies hire ZeelTech when they're tired of losing bids to competitors with better-looking websites.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div
-              className="hero__ctas"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-            >
-              <Link to="/contact" className="btn-primary">
-                Get a Free Website Audit <FiArrowRight />
-              </Link>
-              <Link to="/projects" className="btn-outline">
-                See Contractor Websites <FiArrowUpRight />
-              </Link>
-            </motion.div>
-
-            {/* Trust line */}
-            <motion.div
-              className="hero__trust"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-            >
-              {TRUST_ITEMS.map((t) => (
-                <span key={t} className="hero__trust-item">
-                  <FiCheckCircle className="hero__trust-icon" />
-                  {t}
-                </span>
-              ))}
-            </motion.div>
-          </motion.div>
-        </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          className="hero__scroll"
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 2.5 }}
-        >
-          <span className="hero__scroll-label">Scroll</span>
-          <span className="hero__scroll-line" />
-        </motion.div>
-      </section>
-
-      {/* ── TICKER ───────────────────────────────────────────────────── */}
-      <div className="ticker-section">
-        <div className="ticker-track ticker-row">
-          {Array(2).fill(TICKER_ITEMS).flat().map((item, i) => (
-            <span key={i} className="ticker-item">
-              <span className="ticker-item__text">{item}</span>
-              <span className="ticker-item__dot" />
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* ── PROOF BAR ────────────────────────────────────────────────── */}
-      <section className="proof-section">
-        <div className="proof-bar">
-          {PROOF_STATS.map((stat, i) => (
-            <ProofBarItem key={i} {...stat} />
-          ))}
-        </div>
-      </section>
-
-      {/* ── PROBLEM / POSITIONING ────────────────────────────────────── */}
-      <section className="section--steel">
-        <div className="container">
-          <div className="problem-layout">
-            <div>
-              <SectionHead
-                num="02 / 09"
-                label="The Problem"
-                title="Your Competitors Are Winning Bids"
-                serif="You Deserve."
-              />
-              <p className="problem__body">
-                A facility manager searches for a commercial cleaner. They find your website and a competitor's. Yours looks like it was built in 2016. Theirs looks credible, loads fast, and has a clear quote form. They call them.
-              </p>
-              <p className="problem__body problem__cta">
-                You didn't lose that bid because of your service. You lost it because of your website. That's the problem ZeelTech was built to solve — specifically for contractors, specifically for commercial work.
-              </p>
-              <Link to="/contact" className="btn-primary">
-                Book a Free Audit Call <FiArrowRight />
-              </Link>
-            </div>
-
-            <div>
-              {PROBLEM_ITEMS.map((item, i) => (
-                <div
-                  key={i}
-                  className={[
-                    "problem-list__item",
-                    item.bad ? "problem-list__item--bad" : "problem-list__item--good",
-                    i === 2 ? "problem-list__item--divider" : "",
-                  ].join(" ").trim()}
-                >
-                  <span
-                    className={`problem-list__icon ${
-                      item.bad ? "problem-list__icon--bad" : "problem-list__icon--good"
-                    }`}
-                  >
-                    {item.bad ? "✕" : "✓"}
-                  </span>
-                  <div>
-                    <div
-                      className={`problem-list__label ${
-                        item.bad ? "problem-list__label--bad" : "problem-list__label--good"
-                      }`}
-                    >
-                      {item.label}
-                    </div>
-                    <div className="problem-list__desc">{item.text}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SERVICES ─────────────────────────────────────────────────── */}
-      <section className="section--steel-1">
-        <div className="container">
-          <SectionHead
-            num="03 / 09"
-            label="What You Get"
-            title="Systems Built to"
-            serif="Fill Your Pipeline"
-            subtitle="We don't just build websites. We build lead generation infrastructure — around how commercial service companies actually win business."
-          />
-          <div className="zt-grid-3">
-            {displayServices.map((s, i) => (
-              <ServiceCard
-                key={s?._id || s?.slug || i}
-                service={s}
-                index={i}
-                IconComponent={ICON_MAP[s?.slug]}
-              />
-            ))}
-          </div>
-          <div style={{ marginTop: "3rem" }}>
-            <Link to="/services" className="btn-outline">
-              View All Services <FiArrowRight />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── INDUSTRIES ───────────────────────────────────────────────── */}
-      <section className="section--steel">
-        <div className="container">
-          <SectionHead
-            num="04 / 09"
-            label="Who We Build For"
-            title="We Know"
-            serif="Your Industry"
-            subtitle="Generic agency websites don't work for commercial service contractors. We've built specifically for these niches — we already know what your customers search for, what objections they have, and what makes them pick up the phone."
-          />
-          <div className="zt-grid-4">
-            {INDUSTRIES.map((ind, i) => (
-              <IndustryCard key={i} data={ind} index={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CASE STUDIES ─────────────────────────────────────────────── */}
-      <section className="section--steel-1">
-        <div className="container">
-          <SectionHead
-            num="05 / 09"
-            label="Proof of Work"
-            title="What Happens After"
-            serif="We Build Your Site"
-            subtitle="Real projects. Real contractors. Real results — measured in quote requests, search rankings, and revenue."
-          />
-          <div className="zt-grid-2">
-            {(projects.length ? projects : Array(2).fill(null)).map((p, i) => (
-              <CaseCard key={p?._id || i} project={p} index={i} />
-            ))}
-          </div>
-          <div style={{ marginTop: "2.5rem" }}>
-            <Link to="/projects" className="btn-outline">
-              View All Projects <FiArrowRight />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── TESTIMONIALS ─────────────────────────────────────────────── */}
-      {testimonials.length > 0 && (
-        <section className="section--steel">
-          <div className="container">
-            <SectionHead
-              num="06 / 09"
-              label="Client Results"
-              title="What Contractors Say"
-              serif="After Launch"
-              subtitle="Not about the design. About the results."
-              center
-            />
-            <div className="zt-grid-3">
-              {testimonials.map((t, i) => (
-                <TestimonialCard key={t._id} t={t} index={i} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── FAQ ──────────────────────────────────────────────────────── */}
-      <section className="section--steel-1">
-        <div className="container">
-          <div className="faq-layout">
-            <div>
-              <SectionHead
-                num="07 / 09"
-                label="Before You Ask"
-                title="Honest Answers"
-                serif="Upfront"
-              />
-              <p className="faq-intro__body">
-                We know you've been burned by vague agency promises. These are the real answers to the questions every contractor asks.
-              </p>
-              <Link to="/contact" className="btn-primary">
-                <FiPhone size={14} /> Book Your Free Audit
-              </Link>
-            </div>
-            <FAQAccordion />
-          </div>
-        </div>
-      </section>
-
-      {/* ── FINAL CTA ────────────────────────────────────────────────── */}
-      <section className="section--cta">
-        <div className="cta__watermark">AUDIT</div>
-        <div className="container cta__inner">
-          <div className="cta-grid">
-            <div>
-              <div className="bracket-label cta__label">Ready to build?</div>
-              <h2 className="cta__h2">
-                Ready to Stop Losing Bids to Competitors With{" "}
-                <em className="cta__serif">Better Websites?</em>
-              </h2>
-              <p className="cta__sub">
-                We'll audit your current site (or your top competitor's) for free and show you exactly what's costing you leads. No pitch. No pressure. Just a 15-minute call and an honest assessment.
-              </p>
-              <div className="cta__btns">
-                <Link to="/contact" className="btn-primary">
-                  Book My Free Website Audit <FiArrowRight />
-                </Link>
-                <Link to="/projects" className="btn-outline">
-                  See Our Work First
-                </Link>
+      <section className="zt-hero">
+        <div className="zt-hero-grain" aria-hidden="true" />
+        <div className="zt-hero-topline"><span>INDEPENDENT DIGITAL STUDIO</span><span>DESIGN / ENGINEERING / SYSTEMS</span><span>EST. 2026</span></div>
+        <div className="zt-hero-grid">
+          <div className="zt-hero-copy">
+            <Reveal>
+              <p className="zt-kicker"><span className="zt-live-dot" /> THE PRODUCT & EXPERIENCE STUDIO</p>
+              <h1>The interface<br />is only <em>half</em><br />the story<span className="zt-period">.</span></h1>
+              <p className="zt-hero-intro">We design digital experiences and engineer the systems that make them work. From the first interaction to the architecture underneath.</p>
+              <div className="zt-actions">
+                <Link to="/contact" className="zt-button zt-button-primary">Start a project <FiArrowUpRight /></Link>
+                <Link to="/projects" className="zt-text-link">Explore our work <FiArrowRight /></Link>
               </div>
-              <p className="cta__fine">
-                15-minute call &nbsp;·&nbsp; No commitment &nbsp;·&nbsp; Response within 24 hours
-              </p>
-            </div>
-
-            <div className="cta__box">
-              <div className="cta__box-title">What the audit covers</div>
-              {AUDIT_ITEMS.map((item, i) => (
-                <div
-                  key={i}
-                  className={`cta__box-item${i < AUDIT_ITEMS.length - 1 ? " cta__box-item--bordered" : ""}`}
-                >
-                  <FiCheckCircle className="cta__box-icon" />
-                  <span className="cta__box-text">{item}</span>
-                </div>
-              ))}
-            </div>
+            </Reveal>
           </div>
+          <div className="zt-hero-art" aria-label="Visual representation of a digital experience connected to its underlying system">
+            <div className="zt-art-caption"><span>FIG. 01</span><span>EXPERIENCE / SYSTEM</span></div>
+            <div className="zt-art-photo"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1500&q=90" alt="Architectural workspace with strong geometry and natural light" fetchPriority="high" /></div>
+            <div className="zt-art-stamp"><span>BUILT TO</span><strong>WORK.</strong><span>NOT JUST TO BE SEEN.</span></div>
+            <div className="zt-art-coordinate">ZT—001 / DIGITAL SYSTEMS</div>
+            <svg className="zt-art-line" viewBox="0 0 500 420" fill="none" aria-hidden="true"><path d="M20 380H175V290H280V205H390V40H480" stroke="currentColor" strokeWidth="1"/><path d="M175 290V220H225" stroke="currentColor" strokeWidth="1" strokeDasharray="4 5"/><circle cx="175" cy="290" r="4" fill="#D6A13B"/><circle cx="390" cy="205" r="4" fill="#D6A13B"/><circle cx="390" cy="40" r="4" fill="#D6A13B"/></svg>
+          </div>
+        </div>
+        <div className="zt-hero-bottom"><span>SCROLL TO EXPLORE</span><span>01 — 06</span><span>DESIGNED WITH INTENTION. ENGINEERED WITH PURPOSE.</span></div>
+      </section>
+
+      <section className="zt-manifesto">
+        <div className="zt-manifesto-side"><SectionIndex>THE PRINCIPLE</SectionIndex><span className="zt-vertical-note">DESIGN MEETS ENGINEERING</span></div>
+        <Reveal className="zt-manifesto-content">
+          <p>A website is only the beginning.</p>
+          <h2>What matters is <span>everything</span> it needs to do.</h2>
+          <div className="zt-manifesto-foot"><span>THE VISIBLE EXPERIENCE</span><span>+</span><span>THE ENGINEERED SYSTEM</span></div>
+        </Reveal>
+      </section>
+
+      <section className="zt-capabilities zt-section">
+        <div className="zt-section-head">
+          <div><SectionIndex>02 / CAPABILITIES</SectionIndex><h2>One studio.<br /><em>Multiple disciplines.</em></h2></div>
+          <p>Good digital products are not assembled from disconnected pieces. Design, frontend, backend and business logic have to work as one.</p>
+        </div>
+        <div className="zt-capability-list">
+          {capabilities.map((item, i) => {
+            const Icon = item.icon;
+            const service = services[i];
+            return <Reveal key={item.n} delay={i * 0.04} className="zt-capability-row"><span className="zt-row-number">{item.n}</span><div className="zt-capability-icon"><Icon /></div><div className="zt-capability-main"><h3>{service?.title || item.title}</h3><p>{service?.subDescription || item.text}</p><div className="zt-tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div></div><Link to={service?.slug ? `/services/${service.slug}` : "/services"} aria-label={`Explore ${item.title}`} className="zt-row-arrow"><FiArrowUpRight /></Link></Reveal>;
+          })}
+        </div>
+        <div className="zt-section-link"><Link to="/services">Explore all capabilities <FiArrowUpRight /></Link></div>
+      </section>
+
+      <section className="zt-systems zt-section">
+        <div className="zt-systems-head"><SectionIndex>03 / WHAT WE BUILD</SectionIndex><h2>Built around the<br /><em>work that matters.</em></h2><p>From customer-facing journeys to the operational logic behind them, we build systems around what your business actually needs to do.</p></div>
+        <div className="zt-system-grid">
+          {systems.map((item, i) => { const Icon = item.icon; return <Reveal key={item.title} delay={i * 0.06} className="zt-system-item"><div className="zt-system-top"><span>0{i + 1}</span><Icon /></div><span className="zt-system-type">{item.type}</span><h3>{item.title}</h3><p>{item.description}</p><div className="zt-system-rule" /></Reveal>; })}
         </div>
       </section>
-    </PageWrapper>
-  );
-}
 
-/* ─── SUB-COMPONENTS ─────────────────────────────────────────────────── */
-
-function ProofBarItem({ num, label }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-  return (
-    <motion.div
-      ref={ref}
-      className="proof-bar-item"
-      initial={{ opacity: 0, y: 16 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5 }}
-    >
-      <div className="proof-bar-num">{num}</div>
-      <div className="proof-bar-label">{label}</div>
-    </motion.div>
-  );
-}
-
-function ServiceCard({ service, index, IconComponent }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-
-  if (!service) {
-    return (
-      <div className="service-card--loading">
-        <div className="zt-skeleton skeleton-icon" />
-        <div className="zt-skeleton skeleton-title" />
-        <div className="zt-skeleton skeleton-line-1" />
-        <div className="zt-skeleton skeleton-line-2" />
-      </div>
-    );
-  }
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-    >
-      <Link to={`/services/${service.slug}`} className="service-card">
-        <div className="service-card__top">
-          <div className="service-card__icon-box">
-            {IconComponent ? <IconComponent /> : <FiCode />}
-          </div>
-          <span className="service-card__index">0{index + 1}</span>
+      <section className="zt-work zt-section">
+        <div className="zt-section-head zt-work-head"><div><SectionIndex>04 / SELECTED WORK</SectionIndex><h2>Ideas made<br /><em>tangible.</em></h2></div><p>Projects, experiments and demonstrations that show how design decisions connect to working functionality.</p></div>
+        <div className="zt-work-grid">
+          {work.map((project, i) => <Reveal key={project.slug || project.title} delay={i * 0.08} className={`zt-work-card zt-work-card-${i + 1}`}><Link to={project.slug ? `/projects/${project.slug}` : "/projects"} className="zt-work-image"><img src={project.image || fallbackProjects[i]?.image} alt={project.title} loading="lazy" /><span className="zt-work-label">{project.label}</span><span className="zt-work-open"><FiArrowUpRight /></span></Link><div className="zt-work-meta"><div><span>{project.category}</span><h3>{project.title}</h3></div><span>0{i + 1}</span></div></Reveal>)}
         </div>
-        <h4 className="service-card__title">{service.title}</h4>
-        <p className="service-card__desc">{service.subDescription}</p>
-        <div className="service-card__more">
-          Learn more <FiArrowRight size={11} />
-        </div>
-      </Link>
-    </motion.div>
-  );
-}
+        <div className="zt-section-link"><Link to="/projects">View the project archive <FiArrowUpRight /></Link></div>
+      </section>
 
-function IndustryCard({ data, index }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  const Icon = data.icon;
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
-      className="industry-card"
-    >
-      <div className="industry-num">{data.num} / 04</div>
-      <div className="industry-icon"><Icon /></div>
-      <h4>{data.title}</h4>
-      <p>{data.body}</p>
-      <Link to={data.link} className="arrow-link">
-        {data.linkLabel} <FiArrowUpRight size={11} />
-      </Link>
-    </motion.div>
-  );
-}
+      <section className="zt-engineering">
+        <div className="zt-engineering-visual"><div className="zt-engineering-grid" /><div className="zt-engineering-code"><span>APPLICATION / LAYER MAP</span><div><b>01</b> EXPERIENCE <i>INTERFACE</i></div><div><b>02</b> APPLICATION <i>LOGIC</i></div><div><b>03</b> DATA <i>STRUCTURE</i></div><div><b>04</b> INTEGRATION <i>CONNECTIONS</i></div><div><b>05</b> INFRASTRUCTURE <i>DELIVERY</i></div></div><div className="zt-engineering-mark">ZT<span>/</span>SYS</div></div>
+        <div className="zt-engineering-copy"><SectionIndex>05 / THE ENGINEERING</SectionIndex><h2>Good design<br />gets attention.<br /><em>Good engineering</em><br />earns trust.</h2><p>We think beyond the screen. Data structures, permissions, integrations, performance and maintainability shape whether a digital product can be relied on.</p><Link to="/about" className="zt-text-link">How we think and work <FiArrowUpRight /></Link></div>
+      </section>
 
-function CaseCard({ project, index }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-
-  if (!project) {
-    return (
-      <div className="case-card case-card--loading">
-        <div className="case-card__banner-skeleton">
-          <div className="zt-skeleton skeleton-result-num" />
-          <div className="zt-skeleton skeleton-result-lbl" />
-        </div>
-        <div className="case-card__body">
-          <div className="zt-skeleton skeleton-title" style={{ marginBottom: "0.75rem" }} />
-          <div className="zt-skeleton skeleton-line-1" style={{ marginBottom: "0.4rem" }} />
-          <div className="zt-skeleton skeleton-line-2" />
-        </div>
-      </div>
-    );
-  }
-
-  const primaryResult = project.results?.[0];
-  const otherResults  = project.results?.slice(1, 3) || [];
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.12 }}
-      className="case-card"
-    >
-      <div className="case-result-banner">
-        <div className="case-result-num">{primaryResult?.value || "+42"}</div>
-        <div className="case-result-label">
-          {primaryResult?.metric || "new quote requests in 60 days"}
-        </div>
-      </div>
-
-      <div className="case-card__body">
-        <div className="case-card__tags">
-          <span className="zt-tag">
-            {(typeof project.category === "object" ? project.category?.name : project.category) || "Commercial Cleaning"}
-          </span>
-          {project.location && (
-            <span className="zt-tag">
-              {typeof project.location === "object" ? project.location?.name : project.location}
-            </span>
-          )}
-        </div>
-        <h4 className="case-card__title">{project.title}</h4>
-        <p className="case-card__desc">{project.description?.slice(0, 130)}...</p>
-
-        {otherResults.length > 0 && (
-          <div className="case-card__stats">
-            {otherResults.map((r, i) => (
-              <div
-                key={i}
-                className={`case-card__stat${i < otherResults.length - 1 ? " case-card__stat--bordered" : ""}`}
-              >
-                <div className="case-card__stat-val">{r.value}</div>
-                <div className="case-card__stat-key">{r.metric}</div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <Link to={`/projects/${project.slug}`} className="case-card__link">
-          View Case Study <FiArrowUpRight size={12} />
-        </Link>
-      </div>
-    </motion.div>
-  );
-}
-
-function TestimonialCard({ t, index }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="testi-card"
-    >
-      <div className="testi-quote-mark">"</div>
-      <div className="testi-card__stars">
-        {Array(t.rating || 5).fill(0).map((_, i) => (
-          <span key={i} className="testi-card__star">★</span>
-        ))}
-      </div>
-      <p className="testi-card__quote">"{t.testimonialText}"</p>
-      <div className="testi-card__footer">
-        <img
-          src={t.imgUrl}
-          alt={t.name}
-          className="testi-card__avatar"
-        />
-        <div>
-          <div className="testi-card__name">{t.name}</div>
-          <div className="testi-card__role">{t.position} · {t.company}</div>
-        </div>
-      </div>
-    </motion.div>
+      <section className="zt-closing">
+        <div className="zt-closing-top"><SectionIndex>06 / THE NEXT STEP</SectionIndex><span>HAVE A PROBLEM WORTH SOLVING?</span></div>
+        <h2>Let's build<br /><em>what comes next.</em></h2>
+        <div className="zt-closing-bottom"><p>Tell us what you're trying to build, improve or make possible. We'll start with the problem, then work out the right solution.</p><Link to="/contact" className="zt-button zt-button-light">Start a conversation <FiArrowUpRight /></Link></div>
+      </section>
+    </main>
   );
 }
