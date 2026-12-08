@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { FiArrowUpRight, FiMail, FiMapPin, FiSend } from "react-icons/fi";
@@ -17,15 +17,15 @@ const SERVICES = [
   "Other",
 ];
 
-const BUDGETS = ["Under $500", "$500–$1,000", "$1,000–$2,500", "$2,500–$5,000", "$5,000+", "Not sure yet"];
 const TIMELINES = ["As soon as possible", "Within 2–4 weeks", "Within 1–3 months", "Just researching"];
 
 export default function Contact() {
   const [form, setForm] = useState({
     name: "", email: "", business: "", phone: "", service: "",
-    budget: "", timeline: "", website: "", features: "", message: "",
+    budget: "", budgetCurrency: "USD", timeline: "", website: "", features: "", message: "",
   });
   const [submitting, setSubmitting] = useState(false);
+  useEffect(() => { let active = true; api.get("/region").then(r => { if (!active) return; if (r.data?.country === "CM") setForm(current => ({ ...current, budgetCurrency: "XAF" })); }).catch(() => {}); return () => { active = false; }; }, []);
   const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
   async function handleSubmit(event) {
@@ -38,7 +38,7 @@ export default function Contact() {
     const context = [
       `Business: ${form.business || "Not provided"}`,
       `Service: ${form.service}`,
-      `Budget: ${form.budget || "Not provided"}`,
+      `Budget: ${form.budget ? `${form.budget} ${form.budgetCurrency}` : "Not provided"}`,
       `Timeline: ${form.timeline || "Not provided"}`,
       `Current website: ${form.website || "Not provided"}`,
       `Required features: ${form.features || "Not provided"}`,
@@ -53,7 +53,7 @@ export default function Contact() {
         phone: form.phone.trim(),
         business: form.business.trim(),
         service: form.service,
-        budget: form.budget,
+        budget: form.budget ? `${form.budget} ${form.budgetCurrency}` : "",
         timeline: form.timeline,
         website: form.website.trim(),
         features: form.features.trim(),
@@ -62,7 +62,7 @@ export default function Contact() {
         message: context,
       });
       toast.success("Your project enquiry has been sent.");
-      setForm({ name: "", email: "", business: "", phone: "", service: "", budget: "", timeline: "", website: "", features: "", message: "" });
+      setForm({ name: "", email: "", business: "", phone: "", service: "", budget: "", budgetCurrency: form.budgetCurrency, timeline: "", website: "", features: "", message: "" });
     } catch {
       toast.error("The enquiry could not be sent. Email cabzeel@zeeltechsolutions.com directly.");
     } finally {
@@ -119,10 +119,13 @@ export default function Contact() {
                     {SERVICES.map((service) => <option key={service} value={service}>{service}</option>)}
                   </select>
                 </label>
-                <label>Working budget
-                  <select name="budget" value={form.budget} onChange={update}>
-                    <option value="">Select a range</option>
-                    {BUDGETS.map((budget) => <option key={budget}>{budget}</option>)}
+                <label>Working budget amount
+                  <input type="number" name="budget" min="0" step="any" value={form.budget} onChange={update} placeholder="Enter an amount" />
+                </label>
+                <label>Budget currency
+                  <select name="budgetCurrency" value={form.budgetCurrency} onChange={update}>
+                    <option value="USD">USD · US dollars</option>
+                    <option value="XAF">XAF · Central African CFA francs</option>
                   </select>
                 </label>
                 <label>Target timeline
