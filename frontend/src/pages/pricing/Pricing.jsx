@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { FiArrowUpRight, FiCheck, FiInfo } from "react-icons/fi";
 import PageWrapper from "../../components/ui/PageWrapper";
+import api from "../../utils/api";
 import "./Pricing.css";
 
 const regions = {
@@ -20,6 +21,18 @@ const offers = [
 
 export default function Pricing() {
   const [region, setRegion] = useState("us");
+  const [regionResolved, setRegionResolved] = useState(false);
+  useEffect(() => {
+    let active = true;
+    api.get("/region").then(response => {
+      if (!active) return;
+      const country = response.data?.country;
+      if (country === "CM") setRegion("cm");
+      else if (country === "US") setRegion("us");
+      else if (country) setRegion("other");
+    }).catch(() => {}).finally(() => { if (active) setRegionResolved(true); });
+    return () => { active = false; };
+  }, []);
   const current = regions[region];
   return (
     <PageWrapper>
@@ -30,7 +43,7 @@ export default function Pricing() {
       </Helmet>
       <main className="zt-pricing">
         <header className="zt-pricing-hero"><div className="zt-pricing-meta"><span>ZEELTECH / PROJECT INVESTMENT</span><span>CLARITY BEFORE COMMITMENT</span></div><div><span className="zt-pricing-kicker">PRICING & SCOPE</span><h1>Know the starting point.<br /><em>Understand the scope.</em></h1><p>Some projects have a clear starting price. Others need a proper look at the workflow before anyone can quote responsibly. We show the difference.</p></div><div className="zt-pricing-foot"><span>NO ARTIFICIAL DISCOUNTS</span><span>WRITTEN SCOPE BEFORE WORK BEGINS</span></div></header>
-        <section className="zt-pricing-region"><div><span className="zt-pricing-index">01 / YOUR REGION</span><h2>View the relevant<br />starting price.</h2><p>Choose a location to display the applicable starting point. This is a manual selector, not an IP-based location guess.</p></div><div className="zt-region-control"><label htmlFor="zt-region">Pricing region</label><select id="zt-region" value={region} onChange={e => setRegion(e.target.value)}><option value="cm">Cameroon · XAF</option><option value="us">United States · USD</option><option value="other">Other locations</option></select><div className="zt-region-price"><span>FOCUSED LANDING PAGE</span><strong>{current.landing}</strong><p>{current.note}</p></div></div></section>
+        <section className="zt-pricing-region"><div><span className="zt-pricing-index">01 / YOUR REGION</span><h2>View the relevant<br />starting price.</h2><p>We use a country hint supplied by the hosting platform to preselect a region when available. You can always change it manually. No IP address is stored by this endpoint.</p></div><div className="zt-region-control"><label htmlFor="zt-region">Pricing region {regionResolved ? "" : "· detecting"}</label><select id="zt-region" value={region} onChange={e => setRegion(e.target.value)}><option value="cm">Cameroon · XAF</option><option value="us">United States · USD</option><option value="other">Other locations</option></select><div className="zt-region-price"><span>FOCUSED LANDING PAGE</span><strong>{current.landing}</strong><p>{current.note}</p></div></div></section>
         <section className="zt-pricing-offers"><div className="zt-pricing-section-head"><span className="zt-pricing-index">02 / WHAT YOU CAN COMMISSION</span><h2>Choose the work.<br /><em>Then define the edges.</em></h2></div><div className="zt-offer-list">{offers.map((offer,i)=><article className="zt-offer" key={offer.title}><span className="zt-offer-number">0{i+1}</span><div className="zt-offer-main"><h3>{offer.title}</h3><p>{offer.description}</p><ul>{offer.includes.map(item=><li key={item}><FiCheck />{item}</li>)}</ul></div><div className="zt-offer-price"><span>{offer.price==="region"?"STARTING AT":offer.price==="discovery"?"AFTER DISCOVERY":"SCOPED QUOTE"}</span><strong>{offer.price==="region"?current.landing:offer.price==="discovery"?"Project-specific":"Based on scope"}</strong><Link to="/contact">Discuss this service <FiArrowUpRight /></Link></div></article>)}</div></section>
         <section className="zt-pricing-process"><span className="zt-pricing-index">03 / HOW QUOTING WORKS</span><div className="zt-pricing-steps"><article><b>01</b><h3>Share the brief</h3><p>Tell us what the business needs to achieve, what exists today and what must be included.</p></article><article><b>02</b><h3>Define the scope</h3><p>We confirm pages, workflows, integrations, responsibilities and anything outside the initial scope.</p></article><article><b>03</b><h3>Approve the proposal</h3><p>You receive the price, milestones and delivery expectations in writing before work starts.</p></article></div></section>
         <section className="zt-pricing-note"><FiInfo /><p>Starting prices are not a promise that every project fits the same package. Hosting, domains, paid third-party services, advertising spend, ongoing SEO and maintenance are separate unless a proposal explicitly includes them. We do not guarantee rankings, calls, bookings or revenue.</p></section>
