@@ -1,253 +1,142 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
-import { FiMail, FiPhone, FiMapPin, FiSend, FiTwitter, FiLinkedin, FiInstagram, FiFacebook } from "react-icons/fi";
+import { FiArrowUpRight, FiMail, FiMapPin, FiPhone, FiSend } from "react-icons/fi";
 import toast from "react-hot-toast";
 import PageWrapper from "../../components/ui/PageWrapper";
 import api from "../../utils/api";
 import "./Contact.css";
 
-const SERVICES = ["Web Development", "Mobile App", "UI/UX Design", "Digital Marketing", "Other"];
-
-const CONTACT_INFO = [
-  { icon: <FiMail />,   label: "Email",    value: "cabzeel@zeeltechsolutions.com",          href: "mailto:cabzeel@zeeltechsolutions.com" },
-  { icon: <FiPhone />,  label: "Phone",    value: "+237 681313220",              href: "tel:+237681313220" },
-  { icon: <FiMapPin />, label: "Location", value: "Bamenda, North West, Cameroon 🇨🇲" },
+const SERVICES = [
+  "HVAC website / redesign",
+  "Lead-generation landing page",
+  "Quote request funnel",
+  "Local SEO / Google Business Profile",
+  "Custom business software",
+  "E-commerce / online ordering",
+  "Other",
 ];
 
-const SOCIALS = [
-  { icon: <FiLinkedin />,  label: "LinkedIn", link: "https://www.linkedin.com/in/timchia-cabzeel-29a101261" },
-  { icon: <FiFacebook />,   label: "Facebook", link: "https://web.facebook.com/profile.php?id=61585788879290" },
-  { icon: <FiInstagram />, label: "Instagram", link: "https://www.instagram.com/zeeltechsol_237/" },
-];
-
-const HOURS = [
-  ["Mon – Fri",  "8:00 AM – 6:00 PM WAT"],
-  ["Saturday",   "10:00 AM – 2:00 PM WAT"],
-  ["Sunday",     "Closed"],
-];
-
-const AUDIT_CHECKLIST = [
-  "Current site speed and mobile score",
-  "Local SEO gaps vs. competitors",
-  "Quote funnel and lead capture audit",
-  "Credibility and trust signal review",
-  "Top 3 wins you can action immediately",
-];
+const BUDGETS = ["Under $500", "$500–$1,000", "$1,000–$2,500", "$2,500–$5,000", "$5,000+", "Not sure yet"];
+const TIMELINES = ["As soon as possible", "Within 2–4 weeks", "Within 1–3 months", "Just researching"];
 
 export default function Contact() {
-  const [form, setForm]                       = useState({ name: "", email: "", phone: "", subject: "", message: "", service: "" });
-  const [submitting, setSubmitting]           = useState(false);
-  const [subscribeEmail, setSubscribeEmail]   = useState("");
-  const [subscribing, setSubscribing]         = useState(false);
+  const [form, setForm] = useState({
+    name: "", email: "", business: "", phone: "", service: "",
+    budget: "", timeline: "", website: "", features: "", message: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
-  const handleChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!form.name || !form.email || !form.subject || !form.message) {
-      toast.error("Please fill in all required fields"); return;
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.service || !form.message.trim()) {
+      toast.error("Complete the required fields so we can assess the request.");
+      return;
     }
     setSubmitting(true);
+    const context = [
+      `Business: ${form.business || "Not provided"}`,
+      `Service: ${form.service}`,
+      `Budget: ${form.budget || "Not provided"}`,
+      `Timeline: ${form.timeline || "Not provided"}`,
+      `Current website: ${form.website || "Not provided"}`,
+      `Required features: ${form.features || "Not provided"}`,
+      "",
+      "Project details:",
+      form.message,
+    ].join("\n");
     try {
       await api.post("/contacts", {
-        name: form.name, email: form.email, phone: form.phone,
-        subject: form.service ? `[${form.service}] ${form.subject}` : form.subject,
-        message: form.message,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        subject: `Project enquiry: ${form.service}`,
+        message: context,
       });
-      toast.success("Message sent! We'll be in touch within 24 hours.");
-      setForm({ name: "", email: "", phone: "", subject: "", message: "", service: "" });
+      toast.success("Your project enquiry has been sent.");
+      setForm({ name: "", email: "", business: "", phone: "", service: "", budget: "", timeline: "", website: "", features: "", message: "" });
     } catch {
-      toast.error("Something went wrong. Please try again or email us directly.");
+      toast.error("The enquiry could not be sent. Email cabzeel@zeeltechsolutions.com directly.");
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
-  };
-
-  const handleSubscribe = async (e) => {
-    e.preventDefault();
-    if (!subscribeEmail) return;
-    setSubscribing(true);
-    try {
-      await api.post("/subscribers/subscribe", { email: subscribeEmail });
-      toast.success("Subscribed! Welcome to the Zeeltech newsletter.");
-      setSubscribeEmail("");
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Could not subscribe. Please try again.");
-    }
-    setSubscribing(false);
-  };
+  }
 
   return (
     <PageWrapper>
       <Helmet>
-        <title>Contact ZeelTech | Get a Free Website Audit</title>
-        <meta name="description" content="Contact ZeelTech Web Solutions for a free website audit. We build professional websites for chiropractors and small businesses across the US, UK and Cameroon." />
+        <title>Start a Project | ZeelTech Solutions</title>
+        <meta name="description" content="Tell ZeelTech what your business needs: a website, a better quote funnel, local search improvements or custom software. Get a clear project scope before work begins." />
         <link rel="canonical" href="https://zeeltechsolutions.com/contact" />
       </Helmet>
 
-      {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="page-hero page-hero--sm" style={{ textAlign: "center" }}>
-        <div className="page-hero__glow" />
-        <div className="container page-hero__inner">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="section-label" style={{ justifyContent: "center" }}>Get In Touch</span>
-            <h1 style={{ maxWidth: 640, margin: "0 auto 1.25rem" }}>
-              Let's Build Something <span className="gold-gradient">Together</span>
-            </h1>
-            <p style={{ maxWidth: 500, margin: "0 auto", fontSize: "1.05rem" }}>
-              Share your vision with us. We'll respond within 24 hours with insights and a tailored approach.
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── Main content ─────────────────────────────────────────────── */}
-      <section style={{ paddingBottom: "6rem" }}>
-        <div className="container">
-          <div className="contact-layout">
-
-            {/* ── Left sidebar ───────────────────────────────────────── */}
-            <motion.div
-              className="contact-sidebar"
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              {/* Contact info */}
-              <div className="glass contact-info-card">
-                <h3 className="contact-card__heading">Contact Information</h3>
-                <div className="contact-info-list">
-                  {CONTACT_INFO.map((item) => (
-                    <div key={item.label} className="contact-row">
-                      <div className="icon-box">{item.icon}</div>
-                      <div>
-                        <div className="contact-row__label">{item.label}</div>
-                        {item.href
-                          ? <a href={item.href} className="contact-row__link">{item.value}</a>
-                          : <div className="contact-row__value">{item.value}</div>
-                        }
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Socials */}
-              <div className="glass contact-side-panel">
-                <h4 className="contact-panel__heading">Follow Us</h4>
-                <div className="contact-socials">
-                  {SOCIALS.map((s) => (
-                    <a key={s.label} href="" className="social-btn" aria-label={s.label}>
-                      {s.icon}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              {/* Business hours */}
-              <div className="glass contact-side-panel">
-                <h4 className="contact-panel__heading">Business Hours</h4>
-                {HOURS.map(([day, hours]) => (
-                  <div key={day} className="hours-row">
-                    <span className="hours-row__day">{day}</span>
-                    <span className={`hours-row__time${hours === "Closed" ? " hours-row__time--closed" : ""}`}>
-                      {hours}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Newsletter */}
-              <div className="glass-gold contact-side-panel">
-                <h4 className="contact-panel__heading contact-panel__heading--gold">Newsletter</h4>
-                <p style={{ fontSize: "0.82rem", marginBottom: "1rem" }}>
-                  Get our latest insights delivered to your inbox.
-                </p>
-                <form onSubmit={handleSubscribe} className="newsletter-form">
-                  <input
-                    type="email"
-                    value={subscribeEmail}
-                    onChange={(e) => setSubscribeEmail(e.target.value)}
-                    placeholder="your@email.com"
-                  />
-                  <button type="submit" className="btn btn-gold" disabled={subscribing}>
-                    {subscribing ? "..." : <FiSend />}
-                  </button>
-                </form>
-              </div>
-            </motion.div>
-
-            {/* ── Contact form ────────────────────────────────────────── */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-            >
-              <div className="glass contact-form-card">
-                <h3 className="contact-card__heading">Send Us a Message</h3>
-                <p style={{ fontSize: "0.88rem", marginBottom: "2rem" }}>
-                  We'll get back to you within 24 hours, guaranteed.
-                </p>
-
-                <form onSubmit={handleSubmit}>
-                  <div className="contact-form-row">
-                    <div className="form-group">
-                      <label>Full Name *</label>
-                      <input name="name" value={form.name} onChange={handleChange} placeholder="John Doe" />
-                    </div>
-                    <div className="form-group">
-                      <label>Email Address *</label>
-                      <input type="email" name="email" value={form.email} onChange={handleChange} placeholder="john@company.com" />
-                    </div>
-                  </div>
-
-                  <div className="contact-form-row">
-                    <div className="form-group">
-                      <label>Phone (Optional)</label>
-                      <input name="phone" value={form.phone} onChange={handleChange} placeholder="+1 234 567 890" />
-                    </div>
-                    <div className="form-group">
-                      <label>Service Interested In</label>
-                      <select name="service" value={form.service} onChange={handleChange}>
-                        <option value="">Select a service</option>
-                        {SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="form-group">
-                    <label>Subject *</label>
-                    <input name="subject" value={form.subject} onChange={handleChange} placeholder="What's this about?" />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Message *</label>
-                    <textarea
-                      rows={6}
-                      name="message"
-                      value={form.message}
-                      onChange={handleChange}
-                      placeholder="Tell us about your project — goals, timeline, budget, and anything else that's relevant..."
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="btn btn-gold contact-submit-btn"
-                    disabled={submitting}
-                  >
-                    {submitting ? "Sending..." : <><FiSend /> Send Message</>}
-                  </button>
-
-                  <p className="contact-privacy-note">
-                    By submitting you agree to our Privacy Policy. We never share your data.
-                  </p>
-                </form>
-              </div>
-            </motion.div>
+      <main className="zt-contact">
+        <section className="zt-contact-hero">
+          <div className="zt-contact-hero__meta"><span>ZEELTECH / PROJECT ENQUIRY</span><span>START WITH THE PROBLEM</span></div>
+          <div className="zt-contact-hero__content">
+            <span className="zt-contact-kicker"><i /> PROJECT INTAKE</span>
+            <h1>Tell us what needs<br /><em>to work better.</em></h1>
+            <p>Give us the useful details. We’ll review the request, identify the right scope and respond with the next practical step. No pressure to commit.</p>
           </div>
-        </div>
-      </section>
+          <div className="zt-contact-hero__foot"><span>01 / THE BRIEF</span><span>CLARITY BEFORE QUOTATION</span></div>
+        </section>
+
+        <section className="zt-contact-body">
+          <aside className="zt-contact-aside">
+            <span className="zt-contact-index">02 / DIRECT CONTACT</span>
+            <h2>Talk to the person<br />doing the work.</h2>
+            <p>ZeelTech is an independent development studio based in Cameroon, working with businesses internationally.</p>
+            <a href="mailto:cabzeel@zeeltechsolutions.com"><FiMail /> cabzeel@zeeltechsolutions.com <FiArrowUpRight /></a>
+            <a href="tel:+237681313220"><FiPhone /> +237 681 313 220 <FiArrowUpRight /></a>
+            <div className="zt-contact-note"><FiMapPin /><span>Based in Cameroon<br />Available for international projects</span></div>
+            <div className="zt-contact-aside-rule" />
+            <span className="zt-contact-index">WHAT HAPPENS NEXT</span>
+            <ol>
+              <li><b>01</b><span>We review your brief and current setup.</span></li>
+              <li><b>02</b><span>We clarify scope, priorities and constraints.</span></li>
+              <li><b>03</b><span>You receive a proposed approach, timeline and price.</span></li>
+            </ol>
+          </aside>
+
+          <motion.div className="zt-contact-form-wrap" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65 }}>
+            <form className="zt-contact-form" onSubmit={handleSubmit}>
+              <div className="zt-contact-form__head"><span>PROJECT DETAILS / 01</span><span>* REQUIRED</span></div>
+              <div className="zt-contact-fields">
+                <label>Your name *<input name="name" value={form.name} onChange={update} autoComplete="name" required placeholder="Your full name" /></label>
+                <label>Work email *<input type="email" name="email" value={form.email} onChange={update} autoComplete="email" required placeholder="you@company.com" /></label>
+                <label>Business / company<input name="business" value={form.business} onChange={update} placeholder="Company name" /></label>
+                <label>Phone / WhatsApp<input name="phone" value={form.phone} onChange={update} autoComplete="tel" placeholder="Include country code" /></label>
+                <label className="zt-contact-field--wide">What do you need? *
+                  <select name="service" value={form.service} onChange={update} required>
+                    <option value="">Choose the closest match</option>
+                    {SERVICES.map((service) => <option key={service} value={service}>{service}</option>)}
+                  </select>
+                </label>
+                <label>Working budget
+                  <select name="budget" value={form.budget} onChange={update}>
+                    <option value="">Select a range</option>
+                    {BUDGETS.map((budget) => <option key={budget}>{budget}</option>)}
+                  </select>
+                </label>
+                <label>Target timeline
+                  <select name="timeline" value={form.timeline} onChange={update}>
+                    <option value="">Select a timeline</option>
+                    {TIMELINES.map((timeline) => <option key={timeline}>{timeline}</option>)}
+                  </select>
+                </label>
+                <label className="zt-contact-field--wide">Current website (if any)<input type="url" name="website" value={form.website} onChange={update} placeholder="https://yourwebsite.com" /></label>
+                <label className="zt-contact-field--wide">Features or integrations needed<textarea name="features" value={form.features} onChange={update} rows="3" placeholder="Online quote requests, booking, CRM connection, payment, service-area pages..." /></label>
+                <label className="zt-contact-field--wide">What should we know about the project? *<textarea name="message" value={form.message} onChange={update} rows="6" required placeholder="What is happening today, what is not working, and what should the new system help people do?" /></label>
+              </div>
+              <div className="zt-contact-form__submit">
+                <p>Your details are used only to respond to this enquiry.</p>
+                <button type="submit" disabled={submitting}>{submitting ? "Sending brief…" : "Send project brief"} <FiSend /></button>
+              </div>
+            </form>
+          </motion.div>
+        </section>
+      </main>
     </PageWrapper>
   );
 }
