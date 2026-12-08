@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-const BASE = import.meta.env.VITE_BACKEND_URL || '/api/v1';
+const BASE = (import.meta.env.VITE_BACKEND_URL || '/api/v1').replace(/\\/$/, '');
 
 async function api(path, token, { method = "GET", body, params } = {}) {
-  let url = `${BASE}${path}`;
+  const normalizedPath = BASE.endsWith('/api/v1') && path.startsWith('/api/v1/') ? path.slice(7) : path;\n  let url = `${BASE}${normalizedPath}`;
   if (params) {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v !== undefined));
     if ([...q].length) url += `?${q}`;
@@ -499,12 +499,50 @@ function NewsletterModal({ onClose, token, toast }) {
   );
 }
 
+
+function ContactWorkflowModal({ record, mode, token, onClose, onDone, toast }) {
+  const [value, setValue] = useState(mode === "followup" && record.followUpAt ? new Date(record.followUpAt).toISOString().slice(0, 16) : "");
+  const [saving, setSaving] = useState(false);
+  const submit = async () => {
+    if (mode === "note" && !value.trim()) return;
+    setSaving(true);
+    const path = mode === "note" ? `/api/v1/contacts/${record._id}/notes` : `/api/v1/contacts/${record._id}/follow-up`;
+    const body = mode === "note" ? { body: value.trim() } : { followUpAt: value ? new Date(value).toISOString() : null };
+    const r = await api(path, token, { method: mode === "note" ? "POST" : "PUT", body });
+    if (r.success) { toast(mode === "note" ? "Note saved" : "Follow-up updated"); onDone(); onClose(); }
+    else toast(r.message || "Could not save", false);
+    setSaving(false);
+  };
+  return (
+    <Modal title={mode === "note" ? `Add note · ${record.name}` : `Schedule follow-up · ${record.name}`} onClose={onClose}>
+      {mode === "note" ? (
+        <>
+          <label style={{ display: "block", fontSize: 10, color: T.textMid, marginBottom: 6, letterSpacing: 1 }}>INTERNAL NOTE</label>
+          <textarea value={value} onChange={e => setValue(e.target.value)} rows={5} maxLength={4000}
+            placeholder="Record the conversation, objection, requirement or next action…" style={{ ...inputStyle, resize: "vertical" }} />
+          {record.notes?.length > 0 && <div style={{ marginTop: 16 }}><strong style={{ color: T.gold, fontSize: 11 }}>RECENT NOTES</strong>{record.notes.slice().reverse().slice(0, 4).map((note, i) => <div key={note._id || i} style={{ borderTop: `1px solid ${T.border}`, padding: "10px 0", marginTop: 8 }}><p style={{ color: T.text, fontSize: 12, margin: 0, lineHeight: 1.6 }}>{note.body}</p><small style={{ color: T.textDim }}>{note.author || "Admin"} · {note.createdAt ? new Date(note.createdAt).toLocaleString() : ""}</small></div>)}</div>}
+        </>
+      ) : (
+        <>
+          <label style={{ display: "block", fontSize: 10, color: T.textMid, marginBottom: 6, letterSpacing: 1 }}>FOLLOW-UP DATE & TIME</label>
+          <input type="datetime-local" value={value} onChange={e => setValue(e.target.value)} style={inputStyle} />
+          <p style={{ color: T.textDim, fontSize: 11, lineHeight: 1.6 }}>Leave empty and save to clear the scheduled follow-up.</p>
+        </>
+      )}
+      <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>
+        <button onClick={onClose} style={{ padding: "9px 18px", borderRadius: 8, border: `1px solid ${T.border}`, background: "transparent", color: T.textMid, cursor: "pointer" }}>Cancel</button>
+        <button onClick={submit} disabled={saving || (mode === "note" && !value.trim())} style={{ padding: "9px 18px", borderRadius: 8, border: 0, background: T.gold, color: "#111", fontWeight: 700, cursor: "pointer", opacity: saving || (mode === "note" && !value.trim()) ? .5 : 1 }}>{saving ? "Saving…" : "Save"}</button>
+      </div>
+    </Modal>
+  );
+}
+
 function ResourcePage({ resource, token, showToast }) {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(null);
   const [statusModal, setStatusModal] = useState(null);
-  const [replyModal, setReplyModal] = useState(null);
+  const [replyModal, setReplyModal] = useState(null);\n  const [crmModal, setCrmModal] = useState(null);
   const [newsletter, setNewsletter] = useState(false);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
@@ -685,7 +723,7 @@ function ResourcePage({ resource, token, showToast }) {
                     <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                       {resource === "notifications" && !row.isRead && actionBtn("Read", () => markOneRead(row._id))}
                       {hasStatus && actionBtn("Status", () => setStatusModal(row))}
-                      {hasReply && actionBtn("Reply", () => setReplyModal(row), "success")}
+                      {hasReply && actionBtn("Reply", () => setReplyModal(row), "success")}\n                      {hasReply && actionBtn("Note", () => setCrmModal({ record: row, mode: "note" }))}\n                      {hasReply && actionBtn("Follow-up", () => setCrmModal({ record: row, mode: "followup" }))}
                       {FIELDS[resource] && resource !== "notifications" && actionBtn("Edit", () => setModal(row))}
                       {actionBtn("Del", () => handleDelete(row._id), "danger")}
                     </div>
@@ -705,7 +743,7 @@ function ResourcePage({ resource, token, showToast }) {
         </Modal>
       )}
       {statusModal && <StatusModal resource={resource} record={statusModal} onClose={() => setStatusModal(null)} onDone={load} token={token} toast={showToast} />}
-      {replyModal && <ReplyModal record={replyModal} onClose={() => setReplyModal(null)} onDone={load} token={token} toast={showToast} />}
+      {replyModal && <ReplyModal record={replyModal} onClose={() => setReplyModal(null)} onDone={load} token={token} toast={showToast} />}\n      {crmModal && <ContactWorkflowModal record={crmModal.record} mode={crmModal.mode} onClose={() => setCrmModal(null)} onDone={load} token={token} toast={showToast} />}
       {newsletter && <NewsletterModal onClose={() => setNewsletter(false)} token={token} toast={showToast} />}
     </div>
   );
