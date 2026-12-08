@@ -37,19 +37,18 @@ export default function Services() {
         <meta name="description" content="Explore ZeelTech's digital design and engineering capabilities: websites, custom web applications, backend systems, commerce, booking and integrations." />
         <link rel="canonical" href="https://zeeltechsolutions.com/services" />
       </Helmet>
-
       <main className="zt-services">
         <section className="zt-services-hero">
           <div className="zt-services-hero__grid" />
           <div className="zt-services-hero__top"><span>ZEELTECH / CAPABILITIES</span><span>DESIGN × ENGINEERING</span></div>
           <div className="zt-services-hero__body">
-            <motion.div {...reveal()}>
+            <motion.div {...reveal}>
               <span className="zt-services-kicker"><i /> WHAT WE MAKE POSSIBLE</span>
               <h1>From the first<br />interaction to the<br /><em>system beneath.</em></h1>
               <p>We design digital experiences and engineer the technology that makes them work. The right combination depends on the problem, not a preset package.</p>
               <Link to="/contact" className="zt-services-hero__cta">Discuss a project <FiArrowUpRight /></Link>
             </motion.div>
-            <motion.div className="zt-services-orbit" aria-hidden="true" initial={reduceMotion ? false : { opacity: 0, rotate: -18, scale: .88 }} animate={{ opacity: 1, rotate: 0, scale: 1 }} transition={{ duration: reduceMotion ? 0 : 1.2, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div className="zt-services-orbit" aria-hidden="true" initial={reduceMotion ? false : { opacity: 0, rotate: -18, scale: .88 }} animate={{ opacity: 1, rotate: 0, scale: 1 }} transition={{ duration: reduceMotion ? 0 : 1.2, ease: [0.22, 1, 0, 1] }}>
               <div className="zt-services-orbit__ring zt-services-orbit__ring--one" />
               <div className="zt-services-orbit__ring zt-services-orbit__ring--two" />
               <div className="zt-services-orbit__core"><span>ZT</span><small>CONNECTED<br />BY DESIGN</small></div>
@@ -62,13 +61,11 @@ export default function Services() {
           </div>
           <div className="zt-services-hero__foot"><span>01 — CAPABILITY MAP</span><span>BUILT AROUND THE WORK THAT NEEDS DOING</span></div>
         </section>
-
         <section className="zt-services-intro">
           <span className="zt-services-index">02 / THE SCOPE</span>
           <h2>Not a menu of disconnected services. <em>A connected set of capabilities.</em></h2>
           <p>A project may need a focused website, a custom application or several connected parts. We bring the relevant disciplines together around one clear objective.</p>
         </section>
-
         <section className="zt-services-list">
           {capabilities.map((item, index) => {
             const Icon = item.icon;
@@ -77,9 +74,7 @@ export default function Services() {
                 <div className="zt-services-item__number">{item.number}</div>
                 <div className="zt-services-item__icon"><Icon /></div>
                 <div className="zt-services-item__main">
-                  <span>{item.type}</span>
-                  <h2>{item.title}</h2>
-                  <p>{item.description}</p>
+                  <span>{item.type}</span><h2>{item.title}</h2><p>{item.description}</p>
                   <ul>{item.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
                 </div>
                 <Link to="/contact" className="zt-services-item__link" aria-label={`Discuss ${item.title}`}><FiArrowUpRight /></Link>
@@ -87,7 +82,6 @@ export default function Services() {
             );
           })}
         </section>
-
         <section className="zt-services-approach">
           <div className="zt-services-approach__head">
             <span className="zt-services-index">03 / HOW IT COMES TOGETHER</span>
@@ -101,7 +95,6 @@ export default function Services() {
             ))}
           </div>
         </section>
-
         <section className="zt-services-end">
           <span className="zt-services-index">04 / START WITH THE PROBLEM</span>
           <h2>What are you<br />trying to <em>make work?</em></h2>
