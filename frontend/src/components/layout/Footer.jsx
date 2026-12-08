@@ -5,7 +5,7 @@ import "./Footer.css";
 const groups = [
   { title: "Explore", links: [{ to: "/about", label: "The studio" }, { to: "/projects", label: "Selected work" }, { to: "/blog", label: "Insights" }] },
   { title: "Capabilities", links: [{ to: "/services", label: "Digital experiences" }, { to: "/services", label: "Custom applications" }, { to: "/services", label: "Backend engineering" }] },
-  { title: "Start here", links: [{ to: "/contact", label: "Start a project" }, { to: "/pricing", label: "Pricing approach" }] },
+  { title: "Start here", links: [{ to: "/contact", label: "Start a project" }, { to: "/pricing", label: "Pricing approach" }, { to: "/privacy", label: "Privacy" }, { to: "/terms", label: "Terms" }, { to: "/cookies", label: "Cookies" }] },
 ];
 const socials = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/timchia-cabzeel-29a101261", icon: FiLinkedin },
