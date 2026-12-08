@@ -91,6 +91,27 @@ exports.replyContact = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+exports.addContactNote = async (req, res, next) => {
+  try {
+    const { body, author } = req.body;
+    if (!body || !body.trim()) { const e = new Error('Note cannot be empty'); e.statusCode = 400; return next(e); }
+    const contact = await Contact.findByIdAndUpdate(req.params.id, {
+      $push: { notes: { body: body.trim(), author: author || 'Admin' } }
+    }, { new: true, runValidators: true });
+    if (!contact) { const e = new Error('Contact not found'); e.statusCode = 404; return next(e); }
+    res.status(200).json({ success: true, data: contact });
+  } catch (error) { next(error); }
+};
+
+exports.setContactFollowUp = async (req, res, next) => {
+  try {
+    const { followUpAt } = req.body;
+    const contact = await Contact.findByIdAndUpdate(req.params.id, { followUpAt: followUpAt || null }, { new: true, runValidators: true });
+    if (!contact) { const e = new Error('Contact not found'); e.statusCode = 404; return next(e); }
+    res.status(200).json({ success: true, data: contact });
+  } catch (error) { next(error); }
+};
+
 exports.deleteContact = async (req, res, next) => {
   try {
     const contact = await Contact.findByIdAndDelete(req.params.id);
