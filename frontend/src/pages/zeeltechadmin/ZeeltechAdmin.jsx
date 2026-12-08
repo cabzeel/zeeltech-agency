@@ -561,7 +561,8 @@ function ResourcePage({ resource, token, showToast }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await api(ep, token, { params: search ? { search } : {} });
+      const listEndpoint = resource === 'blogs' ? `${ep}/admin` : ep;
+      const r = await api(listEndpoint, token, { params: search ? { search } : {} });
       setData(r.data || []);
     } catch { showToast("Failed to load", false); }
     setLoading(false);
@@ -761,7 +762,7 @@ function Dashboard({ token }) {
   useEffect(() => {
     api("/api/v1/auth/me", token).then(r => setMe(r.data)).catch(() => {});
     [
-      ["blogs","/api/v1/blogs"], ["projects","/api/v1/projects"], ["services","/api/v1/services"],
+      ["blogs","/api/v1/blogs/admin"], ["projects","/api/v1/projects"], ["services","/api/v1/services"],
       ["contacts","/api/v1/contacts"], ["subscribers","/api/v1/subscribers"], ["users","/api/v1/users"],
       ["notifications","/api/v1/notifications"], ["comments","/api/v1/comments"],
       ["testimonials","/api/v1/testimonials"], ["team","/api/v1/team"],
