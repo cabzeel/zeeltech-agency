@@ -15,11 +15,11 @@ exports.createBlog = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-exports.getBlogs = async (req, res, next) => {
+const listBlogs = async (req, res, next, publicOnly = false) => {
   try {
     const { status, category, isFeatured, page = 1, limit = 10, search } = req.query;
-    const filter = {};
-    if (status) filter.status = status;
+    const filter = publicOnly ? { status: 'published' } : {};
+    if (!publicOnly && status) filter.status = status;
     if (category) filter.category = category;
     if (isFeatured !== undefined) filter.isFeatured = isFeatured === 'true';
     if (search) filter.$or = [
@@ -41,9 +41,12 @@ exports.getBlogs = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+exports.getBlogs = (req, res, next) => listBlogs(req, res, next, true);
+exports.getAdminBlogs = (req, res, next) => listBlogs(req, res, next, false);
+
 exports.getBlog = async (req, res, next) => {
   try {
-    const blog = await Blog.findById(req.params.id)
+    const blog = await Blog.findOne({ _id: req.params.id, status: 'published' })
       .populate('author', 'username email')
       .populate('category', 'name slug')
       .populate({ path: 'comments', match: { status: 'approved' } });
@@ -56,7 +59,7 @@ exports.getBlog = async (req, res, next) => {
 
 exports.getBlogBySlug = async (req, res, next) => {
   try {
-    const blog = await Blog.findOne({ slug: req.params.slug })
+    const blog = await Blog.findOne({ slug: req.params.slug, status: 'published' })
       .populate('author', 'username email')
       .populate('category', 'name slug')
       .populate({ path: 'comments', match: { status: 'approved' } });
