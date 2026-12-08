@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-const BASE = (import.meta.env.VITE_BACKEND_URL || '/api/v1').replace(/\\/$/, '');
+const BASE = (import.meta.env.VITE_BACKEND_URL || '/api/v1').replace(/\/$/, '');
 
 async function api(path, token, { method = "GET", body, params } = {}) {
   const normalizedPath = BASE.endsWith('/api/v1') && path.startsWith('/api/v1/') ? path.slice(7) : path;\n  let url = `${BASE}${normalizedPath}`;
