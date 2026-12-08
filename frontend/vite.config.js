@@ -14,7 +14,14 @@ const STATIC_ROUTES = [
   '/pricing',
   '/contact',
   '/projects',
+  '/projects/zeeltech-hvac',
+  '/projects/pastries-ordering-demo',
+  '/projects/zeeshop-237',
+  '/projects/techhub-237',
   '/blog',
+  '/privacy',
+  '/terms',
+  '/cookies',
 ]
 
 function getRoutes() {
