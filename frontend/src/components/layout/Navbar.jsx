@@ -1,139 +1,87 @@
-import { useState, useEffect } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
-import { HiMenuAlt3, HiX } from 'react-icons/hi'
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { FiArrowUpRight, FiMenu, FiX } from "react-icons/fi";
+import "./Navbar.css";
 
 const links = [
-  { to: '/',         label: 'Home' },
-  { to: '/about',    label: 'About' },
-  { to: '/services', label: 'Services' },
-  { to: '/projects', label: 'Work' },
-  { to: '/blog',     label: 'Blog' },
-  { to: '/pricing',  label: 'Pricing' },
-]
+  { to: "/services", label: "Capabilities" },
+  { to: "/projects", label: "Selected work" },
+  { to: "/about", label: "Studio" },
+  { to: "/blog", label: "Insights" },
+];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen]         = useState(false)
-  const location                = useLocation()
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', fn)
-    return () => window.removeEventListener('scroll', fn)
-  }, [])
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  useEffect(() => setOpen(false), [location])
+  useEffect(() => setOpen(false), [location.pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   return (
     <motion.header
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
-        padding: scrolled ? '0.75rem 0' : '1.25rem 0',
-        background: scrolled ? 'rgba(8,8,8,0.92)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(20px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.06)' : 'none',
-        transition: 'all 0.4s cubic-bezier(0.4,0,0.2,1)',
-      }}
+      className={`zt-nav ${scrolled ? "zt-nav--scrolled" : ""}`}
+      initial={reduceMotion ? false : { y: -36, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        {/* Logo */}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
-          <span style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: 'linear-gradient(135deg, #F0B429, #B8860B)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.1rem', color: '#080808',
-          }}>Z</span>
-          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '1.1rem', letterSpacing: '0.05em' }}>
-            ZEEL<span style={{ color: 'var(--gold)' }}>TECH</span>
-          </span>
+      <div className="zt-nav__inner">
+        <Link to="/" className="zt-nav__brand" aria-label="ZeelTech home">
+          <span className="zt-nav__mark">Z<span>/</span>T</span>
+          <span className="zt-nav__wordmark">ZEELTECH<small>DESIGN × ENGINEERING</small></span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }} className="desktop-nav">
-          {links.map(l => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.to === '/'}
-              style={({ isActive }) => ({
-                padding: '0.4rem 0.9rem',
-                borderRadius: 'var(--radius-sm)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.85rem',
-                fontWeight: 500,
-                letterSpacing: '0.03em',
-                color: isActive ? 'var(--gold)' : 'var(--text-muted)',
-                background: isActive ? 'var(--gold-muted)' : 'transparent',
-                transition: 'all 0.2s',
-              })}
-            >{l.label}</NavLink>
+        <nav className="zt-nav__links" aria-label="Main navigation">
+          {links.map((link, index) => (
+            <NavLink key={link.to} to={link.to} className={({ isActive }) => `zt-nav__link ${isActive ? "is-active" : ""}`}>
+              <span className="zt-nav__link-index">0{index + 1}</span>{link.label}
+            </NavLink>
           ))}
-          <Link to="/contact" className="btn btn-gold" style={{ marginLeft: '0.75rem', padding: '0.5rem 1.25rem' }}>
-            Get a Quote
-          </Link>
         </nav>
 
-        {/* Mobile toggle */}
-        <button
-          onClick={() => setOpen(!open)}
-          style={{ background: 'none', border: 'none', color: 'var(--text)', cursor: 'pointer', display: 'none', fontSize: '1.5rem' }}
-          className="mobile-toggle"
-          aria-label="Toggle menu"
-        >
-          {open ? <HiX /> : <HiMenuAlt3 />}
+        <Link to="/contact" className="zt-nav__cta">Start a project <FiArrowUpRight /></Link>
+
+        <button className="zt-nav__toggle" type="button" onClick={() => setOpen(value => !value)} aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="zt-mobile-navigation">
+          {open ? <FiX /> : <FiMenu />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            style={{
-              overflow: 'hidden',
-              background: 'rgba(8,8,8,0.97)',
-              backdropFilter: 'blur(20px)',
-              borderTop: '1px solid var(--border)',
-            }}
+          <motion.nav
+            id="zt-mobile-navigation"
+            className="zt-nav__mobile"
+            aria-label="Mobile navigation"
+            initial={reduceMotion ? false : { opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: reduceMotion ? 0 : 0.22 }}
           >
-            <div className="container" style={{ padding: '1rem clamp(1rem,4vw,3rem)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              {links.map(l => (
-                <NavLink
-                  key={l.to}
-                  to={l.to}
-                  end={l.to === '/'}
-                  style={({ isActive }) => ({
-                    padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-sm)',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.95rem',
-                    fontWeight: 500,
-                    color: isActive ? 'var(--gold)' : 'var(--text-muted)',
-                    background: isActive ? 'var(--gold-muted)' : 'transparent',
-                  })}
-                >{l.label}</NavLink>
-              ))}
-              <Link to="/contact" className="btn btn-gold" style={{ marginTop: '0.5rem', justifyContent: 'center' }}>
-                Get a Quote
-              </Link>
-            </div>
-          </motion.div>
+            <div className="zt-nav__mobile-meta">NAVIGATE / ZEELTECH</div>
+            {links.map((link, index) => (
+              <NavLink key={link.to} to={link.to} className={({ isActive }) => `zt-nav__mobile-link ${isActive ? "is-active" : ""}`}>
+                <span>0{index + 1}</span>{link.label}<FiArrowUpRight />
+              </NavLink>
+            ))}
+            <Link to="/contact" className="zt-nav__mobile-cta">Start a project <FiArrowUpRight /></Link>
+          </motion.nav>
         )}
       </AnimatePresence>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .desktop-nav { display: none !important; }
-          .mobile-toggle { display: block !important; }
-        }
-      `}</style>
     </motion.header>
-  )
+  );
 }
