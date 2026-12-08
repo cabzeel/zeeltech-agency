@@ -77,7 +77,7 @@ export default function Services() {
                   <span>{item.type}</span><h2>{item.title}</h2><p>{item.description}</p>
                   <ul>{item.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
                 </div>
-                <Link to="/contact" className="zt-services-item__link" aria-label={`Discuss ${item.title}`}><FiArrowUpRight /></Link>
+                <Link to={`/services/${["digital-experiences","custom-web-applications","backend-api-engineering","commerce-ordering","booking-reservations","automation-integrations"][index]}`} className="zt-services-item__link" aria-label={`Explore ${item.title}`}><FiArrowUpRight /></Link>
               </motion.article>
             );
           })}
