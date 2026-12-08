@@ -1,11 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { createBlog, getBlogs, getBlog, getBlogBySlug, updateBlog, deleteBlog } = require('../controllers/blogController');
+const { createBlog, getBlogs, getAdminBlogs, getBlog, getBlogBySlug, updateBlog, deleteBlog } = require('../controllers/blogController');
 const { verifyToken } = require('../middleware/protect');
 const authorize = require('../middleware/authorize');
 
-// Public
+// Public routes only expose published content.
 router.get('/', getBlogs);
+
+// Protected editorial listing includes drafts and archived posts.
+router.get('/admin', verifyToken, authorize('posts', 'read'), getAdminBlogs);
 router.get('/slug/:slug', getBlogBySlug);
 router.get('/:id', getBlog);
 
