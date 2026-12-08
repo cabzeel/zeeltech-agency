@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { FiArrowUpRight, FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
 import PageWrapper from "../../components/ui/PageWrapper";
 import "./About.css";
+import founderPortrait from "../../assets/zeeltechFounderPortrait";
 
 const principles = [
   { number: "01", title: "Think in systems", copy: "A digital product is more than the screen people see. We consider the workflows, data, integrations and decisions happening behind every interaction." },
@@ -45,7 +46,7 @@ export default function About() {
         <section className="zt-about-founder">
           <div className="zt-about-founder__visual">
             <motion.div className="zt-about-founder__photo-wrap" {...reveal()}>
-              <img src="/images/zeeltech-founder.jpg" alt="ZeelTech founder, Timchia Cabzeel Yong" className="zt-about-founder__photo" />
+              <img src={founderPortrait} alt="ZeelTech founder, Timchia Cabzeel Yong" className="zt-about-founder__photo" />
               <span className="zt-about-founder__photo-label">FOUNDER PORTRAIT / 2026</span>
             </motion.div>
             <div className="zt-about-founder__side-note">INDEPENDENT THINKING. PRACTICAL ENGINEERING.</div>
