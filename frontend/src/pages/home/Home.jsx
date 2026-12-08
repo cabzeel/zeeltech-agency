@@ -21,9 +21,10 @@ const systems = [
 ];
 
 const fallbackProjects = [
-  { title: "Comfort's African Chops", category: "Ordering experience", image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=85", slug: null, label: "DEMONSTRATION" },
-  { title: "Fako Grand Hotel", category: "Hospitality experience", image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=85", slug: null, label: "PROJECT" },
-  { title: "ZeelTech HVAC", category: "Lead generation system", image: "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1200&q=85", slug: null, label: "DEMONSTRATION" },
+  { title: "ZeelTech HVAC", category: "Lead generation system", image: "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1200&q=85", slug: "zeeltech-hvac", label: "INTERNAL DEMO" },
+  { title: "Pastries Demo", category: "Ordering experience", image: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?auto=format&fit=crop&w=1200&q=85", slug: "pastries-ordering-demo", label: "CONCEPT DEMO" },
+  { title: "ZeeShop 237", category: "E-commerce system", image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&q=85", slug: "zeeshop-237", label: "CONCEPT DEMO" },
+  { title: "TechHub 237", category: "Digital storefront", image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&q=85", slug: "techhub-237", label: "CONCEPT DEMO" },
 ];
 
 function Reveal({ children, className = "", delay = 0 }) {
