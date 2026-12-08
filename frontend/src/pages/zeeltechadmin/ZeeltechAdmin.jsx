@@ -543,7 +543,8 @@ function ResourcePage({ resource, token, showToast }) {
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(null);
   const [statusModal, setStatusModal] = useState(null);
-  const [replyModal, setReplyModal] = useState(null);\n  const [crmModal, setCrmModal] = useState(null);
+  const [replyModal, setReplyModal] = useState(null);
+  const [crmModal, setCrmModal] = useState(null);
   const [newsletter, setNewsletter] = useState(false);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
@@ -746,7 +747,8 @@ function ResourcePage({ resource, token, showToast }) {
         </Modal>
       )}
       {statusModal && <StatusModal resource={resource} record={statusModal} onClose={() => setStatusModal(null)} onDone={load} token={token} toast={showToast} />}
-      {replyModal && <ReplyModal record={replyModal} onClose={() => setReplyModal(null)} onDone={load} token={token} toast={showToast} />}\n      {crmModal && <ContactWorkflowModal record={crmModal.record} mode={crmModal.mode} onClose={() => setCrmModal(null)} onDone={load} token={token} toast={showToast} />}
+      {replyModal && <ReplyModal record={replyModal} onClose={() => setReplyModal(null)} onDone={load} token={token} toast={showToast} />}
+      {crmModal && <ContactWorkflowModal record={crmModal.record} mode={crmModal.mode} onClose={() => setCrmModal(null)} onDone={load} token={token} toast={showToast} />}
       {newsletter && <NewsletterModal onClose={() => setNewsletter(false)} token={token} toast={showToast} />}
     </div>
   );
