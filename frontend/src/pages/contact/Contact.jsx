@@ -51,6 +51,13 @@ export default function Contact() {
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
+        business: form.business.trim(),
+        service: form.service,
+        budget: form.budget,
+        timeline: form.timeline,
+        website: form.website.trim(),
+        features: form.features.trim(),
+        source: "website",
         subject: `Project enquiry: ${form.service}`,
         message: context,
       });
