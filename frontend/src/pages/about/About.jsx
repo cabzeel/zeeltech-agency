@@ -1,236 +1,104 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { useInView } from "react-intersection-observer";
 import { Helmet } from "react-helmet-async";
-import { FiLinkedin, FiInstagram } from "react-icons/fi";
+import { motion, useReducedMotion } from "framer-motion";
+import { FiArrowUpRight, FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
 import PageWrapper from "../../components/ui/PageWrapper";
-import SectionHeader from "../../components/ui/SectionHeader";
-import api from "../../utils/api";
 import "./About.css";
 
-const values = [
-  {
-    title: "Built to Prove It",
-    desc: "Local SEO, structured data, and quote funnels ship with every site — not upsold later. The goal isn't a pretty homepage, it's more quote requests.",
-  },
-  {
-    title: "Direct Line to the Builder",
-    desc: "No account managers, no relay chain. You talk to the person actually building your site, and you'll see a working prototype within two weeks.",
-  },
-  {
-    title: "Cameroon-Built, International Standard",
-    desc: "Based in Cameroon, working daily with clients across the US, UK, and Canada — the same craft and turnaround wherever your business operates.",
-  },
-  {
-    title: "Timelines You Can Plan Around",
-    desc: "Foundation in 1–2 weeks, Growth in 2–3, Authority in 3–5 — clear from the first call, with rush delivery available if you're racing a deadline.",
-  },
+const principles = [
+  { number: "01", title: "Think in systems", copy: "A digital product is more than the screen people see. We consider the workflows, data, integrations and decisions happening behind every interaction." },
+  { number: "02", title: "Design with intention", copy: "Every visual decision should make the experience clearer, more useful or more memorable. Decoration is not a substitute for direction." },
+  { number: "03", title: "Engineer for the real world", copy: "The work must hold up beyond the presentation. Performance, accessibility, maintainability and security belong in the build from the beginning." },
+  { number: "04", title: "Stay accountable", copy: "Clear scope, honest communication and visible progress. We explain trade-offs, surface problems early and take responsibility for the details." },
 ];
 
+const capabilities = ["Digital experiences", "Custom web applications", "Backend & API engineering", "Commerce and booking systems", "Integrations and automation"];
+
 export default function About() {
-  const [team, setTeam] = useState([]);
-  useEffect(() => {
-    api
-      .get("/team?isVisible=true")
-      .then((r) => setTeam(r.data?.data ?? []))
-      .catch(() => {});
-  }, []);
+  const reduceMotion = useReducedMotion();
+  const reveal = (delay = 0) => ({
+    initial: reduceMotion ? false : { opacity: 0, y: 34 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.2 },
+    transition: { duration: reduceMotion ? 0 : 0.75, delay, ease: [0.22, 1, 0.36, 1] },
+  });
 
   return (
     <PageWrapper>
       <Helmet>
-        <title>About ZeelTech | Web Agency Built for Commercial Service Contractors</title>
-        <meta
-          name="description"
-          content="ZeelTech is a web agency based in Cameroon, building credibility-first websites and lead generation systems for commercial service contractors across the US, UK, and Canada."
-        />
+        <title>About ZeelTech | The Product & Experience Studio</title>
+        <meta name="description" content="Meet the founder behind ZeelTech Solutions and learn the thinking behind our digital experiences and engineered systems." />
         <link rel="canonical" href="https://zeeltechsolutions.com/about" />
       </Helmet>
 
-      {/* Hero */}
-      <section className="page-hero">
-        <div className="page-hero__orb" />
-        <div className="container page-hero__inner">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="section-label section-label--center">Our Story</span>
-            <h1 className="page-hero__h1">
-              Built by Builders,
-              <br />
-              <span className="gold-gradient">For Builders</span>
-            </h1>
-            <p className="page-hero__sub">
-              Zeeltech started from a simple belief: great digital products should
-              be accessible to businesses of every size. Founded in Cameroon,
-              we've grown into a team that serves clients across Africa and beyond.
-            </p>
+      <main className="zt-about">
+        <section className="zt-about-hero">
+          <div className="zt-about-hero__grain" />
+          <div className="zt-about-hero__top"><span>ZEELTECH / STUDIO PROFILE</span><span>INDEPENDENT DIGITAL STUDIO</span></div>
+          <motion.div className="zt-about-hero__content" {...reveal()}>
+            <span className="zt-about-kicker"><i /> THE PEOPLE & PRINCIPLES BEHIND THE WORK</span>
+            <h1>Built on curiosity.<br /><em>Driven by craft.</em></h1>
+            <p>We design digital experiences and engineer the systems behind them. The work starts with understanding what needs to happen, then building the right way to make it happen.</p>
           </motion.div>
-        </div>
-      </section>
+          <div className="zt-about-hero__foot"><span>01 — THE STUDIO</span><span>DESIGN / ENGINEERING / EXPERIENCE</span></div>
+        </section>
 
-      {/* Story */}
-      <section className="section section--alt">
-        <div className="container">
-          <div className="about-story__grid">
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7 }}
-            >
-              <span className="section-label">Our Mission</span>
-              <h2 className="about-story__h2">
-                Turning Vision Into{" "}
-                <span className="gold-gradient">Reality</span>
-              </h2>
-              <p className="about-story__p">
-                We founded Zeeltech with a clear mission: help ambitious
-                businesses leverage technology to grow faster, serve customers
-                better, and build lasting digital assets.
-              </p>
-              <p className="about-story__p about-story__p--last">
-                Every project we take on is an opportunity to do something
-                excellent. We don't ship mediocre work — we craft solutions that
-                stand the test of time and drive measurable results.
-              </p>
-              <div className="stat-grid">
-                {[
-                  ["20+", "Projects"],
-                  ["5+", "Years"],
-                  ["4", "Countries"],
-                ].map(([n, l]) => (
-                  <div key={l} className="glass-gold stat-card">
-                    <div className="stat-card__num">{n}</div>
-                    <div className="stat-card__label">{l}</div>
-                  </div>
-                ))}
-              </div>
+        <section className="zt-about-founder">
+          <div className="zt-about-founder__visual">
+            <motion.div className="zt-about-founder__photo-wrap" {...reveal()}>
+              <img src="/images/zeeltech-founder.jpg" alt="ZeelTech founder, Timchia Cabzeel Yong" className="zt-about-founder__photo" />
+              <span className="zt-about-founder__photo-label">FOUNDER PORTRAIT / 2026</span>
             </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.15 }}
-            >
-              <div className="about-story__img-frame">
-                <img
-                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=700"
-                  alt="Team working"
-                  className="about-story__img"
-                />
-                <div className="about-story__img-overlay" />
-                <div className="glass about-story__caption">
-                  <div className="about-story__caption-title">Bamenda, Cameroon 🇨🇲</div>
-                  <div className="about-story__caption-sub">
-                    Serving clients across Africa &amp; beyond
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+            <div className="zt-about-founder__side-note">INDEPENDENT THINKING. PRACTICAL ENGINEERING.</div>
           </div>
-        </div>
-      </section>
+          <motion.div className="zt-about-founder__copy" {...reveal(0.12)}>
+            <span className="zt-about-index">02 / THE FOUNDER</span>
+            <h2>One builder.<br /><em>A systems mindset.</em></h2>
+            <p className="zt-about-founder__lead">I'm Timchia Cabzeel Yong, founder and lead developer at ZeelTech Solutions.</p>
+            <p>My path into software began in Petroleum Engineering and grew into a deep interest in how digital products work beneath the surface. Today, I bring that analytical foundation into the design and development of websites, applications and the systems that connect them.</p>
+            <p>ZeelTech is where that curiosity becomes practical work: understanding a business problem, shaping a clear experience and engineering the technology that supports it.</p>
+            <div className="zt-about-founder__links">
+              <a href="https://www.linkedin.com/in/timchia-cabzeel-29a101261" target="_blank" rel="noreferrer" aria-label="LinkedIn"><FiLinkedin /></a>
+              <a href="https://github.com/cabzeel" target="_blank" rel="noreferrer" aria-label="GitHub"><FiGithub /></a>
+              <a href="https://www.instagram.com/zeeltechsol_237/" target="_blank" rel="noreferrer" aria-label="Instagram"><FiInstagram /></a>
+              <a href="mailto:cabzeel@zeeltechsolutions.com" aria-label="Email"><FiArrowUpRight /></a>
+            </div>
+          </motion.div>
+        </section>
 
-      {/* Values */}
-      <section className="section">
-        <div className="container">
-          <SectionHeader
-            label="Our Values"
-            title="The Principles That |Guide Us|"
-            center
-          />
-          <div className="grid-2 values-grid">
-            {values.map((v, i) => (
-              <ValueCard key={v.title} value={v} index={i} />
+        <section className="zt-about-belief">
+          <motion.div {...reveal()}>
+            <span className="zt-about-index">03 / THE BELIEF</span>
+            <h2>A digital product must work as well as <em>it looks.</em></h2>
+          </motion.div>
+          <p>That principle shapes every decision, from the first sketch to the final implementation. The interface matters. So does everything users never see.</p>
+        </section>
+
+        <section className="zt-about-principles">
+          <div className="zt-about-section-head">
+            <div><span className="zt-about-index">04 / WORKING PRINCIPLES</span><h2>How we<br /><em>approach the work.</em></h2></div>
+            <p>Not a list of slogans. These are practical standards that guide how a project is planned, designed, built and delivered.</p>
+          </div>
+          <div className="zt-about-principle-list">
+            {principles.map((item, i) => (
+              <motion.article className="zt-about-principle" key={item.number} {...reveal(i * 0.04)}>
+                <span>{item.number}</span><h3>{item.title}</h3><p>{item.copy}</p><FiArrowUpRight />
+              </motion.article>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Team */}
-      <section className="section section--alt">
-        <div className="container">
-          <SectionHeader
-            label="The Team"
-            title="Meet the People Behind |Zeeltech|"
-            subtitle="A small, focused team of designers, engineers, and strategists dedicated to your success."
-            center
-          />
-          <div className="grid-4 team-grid">
-            {(team.length ? team : Array(4).fill(null)).map((m, i) => (
-              <TeamCard key={m?._id || i} member={m} index={i} />
-            ))}
-          </div>
-        </div>
-      </section>
+        <section className="zt-about-capabilities">
+          <div><span className="zt-about-index">05 / WHAT WE BUILD</span><h2>From first touch<br />to <em>the underlying system.</em></h2></div>
+          <ul>{capabilities.map((item, i) => <li key={item}><span>0{i + 1}</span>{item}<FiArrowUpRight /></li>)}</ul>
+        </section>
+
+        <section className="zt-about-end">
+          <span className="zt-about-index">06 / THE NEXT CHAPTER</span>
+          <h2>Good work begins<br />with a <em>real problem.</em></h2>
+          <p>Have a product, process or customer experience that needs to work better? Let's start with the problem and work toward the right solution.</p>
+          <a href="/contact">Start a conversation <FiArrowUpRight /></a>
+        </section>
+      </main>
     </PageWrapper>
-  );
-}
-
-/* ── Extracted so useInView is called at component top-level (Rules of Hooks) ── */
-function ValueCard({ value, index }) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="glass value-card"
-    >
-      <div className="value-card__num">
-        {String(index + 1).padStart(2, "0")}
-      </div>
-      <h4 className="value-card__title">{value.title}</h4>
-      <p className="value-card__desc">{value.desc}</p>
-    </motion.div>
-  );
-}
-
-function TeamCard({ member, index }) {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
-  const isLoading = !member;
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-    >
-      {isLoading ? (
-        <div className="glass team-card team-card--loading">
-          <div className="skeleton team-card__avatar-skeleton" />
-          <div className="skeleton team-card__name-skeleton" />
-          <div className="skeleton team-card__role-skeleton" />
-        </div>
-      ) : (
-        <div className="glass team-card">
-          <img
-            src={member.imgUrl}
-            alt={member.name}
-            className="team-card__avatar"
-          />
-          <div className="team-card__name">{member.name}</div>
-          <div className="team-card__position">{member.position}</div>
-          {member.bio && (
-            <p className="team-card__bio">{member.bio.slice(0, 100)}...</p>
-          )}
-          <div className="team-card__socials">
-            {member.socialLinks?.linkedin && (
-              <a href={member.socialLinks.linkedin} className="social-link">
-                <FiLinkedin />
-              </a>
-            )}
-            {member.socialLinks?.instagram && (
-              <a href={member.socialLinks.instagram} className="social-link">
-                <FiInstagram />
-              </a>
-            )}
-          </div>
-        </div>
-      )}
-    </motion.div>
   );
 }
