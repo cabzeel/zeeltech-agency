@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
-import { FiArrowUpRight, FiMail, FiMapPin, FiPhone, FiSend } from "react-icons/fi";
+import { FiArrowUpRight, FiMail, FiMapPin, FiSend } from "react-icons/fi";
 import toast from "react-hot-toast";
 import PageWrapper from "../../components/ui/PageWrapper";
 import api from "../../utils/api";
@@ -95,7 +95,6 @@ export default function Contact() {
             <h2>Talk to the person<br />doing the work.</h2>
             <p>ZeelTech is an independent development studio based in Cameroon, working with businesses internationally.</p>
             <a href="mailto:cabzeel@zeeltechsolutions.com"><FiMail /> cabzeel@zeeltechsolutions.com <FiArrowUpRight /></a>
-            <a href="tel:+237681313220"><FiPhone /> +237 681 313 220 <FiArrowUpRight /></a>
             <div className="zt-contact-note"><FiMapPin /><span>Based in Cameroon<br />Available for international projects</span></div>
             <div className="zt-contact-aside-rule" />
             <span className="zt-contact-index">WHAT HAPPENS NEXT</span>
