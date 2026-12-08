@@ -1,167 +1,20 @@
-/* ─── STORY SECTION ──────────────────────────────────────────────────── */
-.about-story__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-  align-items: center;
-}
-
-.about-story__h2 {
-  margin-bottom: 1.5rem;
-}
-
-.about-story__p {
-  margin-bottom: 1rem;
-}
-
-.about-story__p--last {
-  margin-bottom: 2rem;
-}
-
-/* Story image */
-.about-story__img-frame {
-  position: relative;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  aspect-ratio: 4 / 5;
-}
-
-.about-story__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.about-story__img-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(8, 8, 8, 0.6) 0%, transparent 50%);
-}
-
-.about-story__caption {
-  position: absolute;
-  bottom: 1.5rem;
-  left: 1.5rem;
-  right: 1.5rem;
-  padding: 1.25rem;
-}
-
-.about-story__caption-title {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.about-story__caption-sub {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-/* ─── VALUES ─────────────────────────────────────────────────────────── */
-.values-grid {
-  gap: 1.25rem;
-}
-
-.value-card {
-  padding: 2rem;
-}
-
-.value-card__num {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: var(--gold-muted);
-  border: 1px solid var(--border-gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.1rem;
-  margin-bottom: 1rem;
-}
-
-.value-card__title {
-  margin-bottom: 0.5rem;
-  color: var(--text);
-}
-
-.value-card__desc {
-  font-size: 0.9rem;
-}
-
-/* ─── TEAM ───────────────────────────────────────────────────────────── */
-.team-grid {
-  gap: 1.5rem;
-}
-
-.team-card {
-  padding: 1.5rem;
-  text-align: center;
-  transition: var(--transition);
-}
-
-.team-card:hover {
-  border-color: var(--border-gold);
-}
-
-
-
-.team-card__name {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 0.25rem;
-}
-
-.team-card__position {
-  font-size: 0.78rem;
-  color: var(--gold);
-  font-family: var(--font-mono);
-  margin-bottom: 0.75rem;
-}
-
-.team-card__bio {
-  font-size: 0.8rem;
-  line-height: 1.6;
-  margin-bottom: 1rem;
-}
-
-.team-card__socials {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-/* Loading skeleton variant */
-/*.team-card--loading {
-  /* inherits .team-card padding/centering 
-}*/
-
-.team-card__avatar-skeleton {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  margin: 0 auto 1rem;
-}
-
-.team-card__name-skeleton {
-  height: 16px;
-  width: 60%;
-  margin: 0 auto 0.5rem;
-}
-
-.team-card__role-skeleton {
-  height: 12px;
-  width: 80%;
-  margin: 0 auto;
-}
-
-/* ─── RESPONSIVE ─────────────────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .about-story__grid {
-    grid-template-columns: 1fr;
-  }
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+.zt-about{--ab-ink:#101112;--ab-paper:#f2f0e9;--ab-gold:#d6a13b;--ab-muted:#898a83;color:var(--ab-ink);background:var(--ab-paper);font-family:'DM Sans',sans-serif;overflow:hidden}
+.zt-about h1,.zt-about h2,.zt-about h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.055em;font-weight:500}.zt-about p{line-height:1.8}
+.zt-about-hero{position:relative;min-height:650px;background:var(--ab-ink);color:var(--ab-paper);padding:125px clamp(22px,7vw,110px) 25px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.zt-about-hero__grain{position:absolute;inset:0;z-index:-1;opacity:.1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E")}
+.zt-about-hero__top,.zt-about-hero__foot{display:flex;justify-content:space-between;gap:20px;color:#999a93;font:9px 'DM Mono',monospace;letter-spacing:.13em}.zt-about-hero__top{padding-bottom:18px;border-bottom:1px solid rgba(242,240,233,.16)}
+.zt-about-hero__content{max-width:1100px;padding:80px 0 95px}.zt-about-kicker,.zt-about-index{font:10px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#777970}.zt-about-kicker{display:flex;align-items:center;gap:11px;color:#b5b5ad;margin-bottom:28px}.zt-about-kicker i{width:7px;height:7px;border-radius:50%;background:var(--ab-gold);box-shadow:0 0 0 4px #d6a13b22}
+.zt-about-hero h1{font-size:clamp(4rem,9vw,9rem);line-height:.88;margin:0 0 30px}.zt-about-hero h1 em,.zt-about h2 em{font-style:normal;color:var(--ab-gold)}.zt-about-hero__content>p{max-width:540px;color:#b9b9b1;font-size:16px;margin:0}.zt-about-hero__foot{padding-top:18px;border-top:1px solid rgba(242,240,233,.16)}
+.zt-about-founder{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(45px,8vw,125px);padding:clamp(80px,10vw,145px) clamp(22px,8vw,130px);align-items:center}
+.zt-about-founder__visual{position:relative;max-width:590px}.zt-about-founder__photo-wrap{position:relative;aspect-ratio:3/4;overflow:hidden;background:#322b27}.zt-about-founder__photo{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}.zt-about-founder__photo-label{position:absolute;left:15px;bottom:15px;background:#101112dd;color:#f2f0e9;padding:9px 11px;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.zt-about-founder__side-note{position:absolute;right:-30px;top:30px;writing-mode:vertical-rl;font:9px 'DM Mono',monospace;letter-spacing:.12em;color:#777970}
+.zt-about-founder__copy{max-width:570px}.zt-about-founder__copy h2{font-size:clamp(3rem,5.5vw,5.8rem);line-height:.95;margin:25px 0}.zt-about-founder__copy p{color:#62635e;font-size:14px;margin:0 0 17px}.zt-about-founder__copy .zt-about-founder__lead{font-size:18px;line-height:1.55;color:var(--ab-ink);max-width:470px}.zt-about-founder__links{display:flex;gap:9px;margin-top:30px}.zt-about-founder__links a{width:40px;height:40px;display:grid;place-items:center;border:1px solid #10111233;color:var(--ab-ink);text-decoration:none;transition:all .2s}.zt-about-founder__links a:hover{background:var(--ab-ink);color:var(--ab-paper)}
+.zt-about-belief{background:var(--ab-gold);padding:clamp(75px,10vw,145px) clamp(22px,8vw,130px);display:grid;grid-template-columns:1.2fr .6fr;gap:7vw;align-items:end}.zt-about-belief .zt-about-index{color:#47371e}.zt-about-belief h2{font-size:clamp(3.2rem,7vw,7.5rem);line-height:.93;margin:28px 0 0;max-width:900px}.zt-about-belief h2 em{color:#72501c}.zt-about-belief>p{color:#47371e;font-size:15px;max-width:350px;margin:0 0 7px}
+.zt-about-principles{padding:clamp(80px,10vw,145px) clamp(22px,8vw,130px)}.zt-about-section-head{display:grid;grid-template-columns:1fr .55fr;gap:7vw;align-items:end;margin-bottom:65px}.zt-about-section-head h2,.zt-about-capabilities h2{font-size:clamp(3.2rem,6.5vw,6.7rem);line-height:.94;margin:25px 0 0}.zt-about-section-head>p{color:#666760;max-width:390px;margin:0 0 5px;font-size:14px}
+.zt-about-principle-list{border-top:1px solid #10111233}.zt-about-principle{display:grid;grid-template-columns:55px 1fr 1.15fr 25px;gap:25px;align-items:start;padding:28px 0;border-bottom:1px solid #10111233}.zt-about-principle>span{font:10px 'DM Mono',monospace;color:#858780;padding-top:8px}.zt-about-principle h3{font-size:clamp(1.4rem,2vw,2rem);margin:0}.zt-about-principle p{font-size:13px;color:#666760;margin:0;max-width:500px}.zt-about-principle>svg{color:#a2762d;margin-top:5px}
+.zt-about-capabilities{background:#1b1d20;color:var(--ab-paper);padding:clamp(75px,9vw,130px) clamp(22px,8vw,130px);display:grid;grid-template-columns:1fr .8fr;gap:8vw;align-items:center}.zt-about-capabilities .zt-about-index{color:#a5a69e}.zt-about-capabilities h2{margin-bottom:0}.zt-about-capabilities ul{list-style:none;margin:0;padding:0;border-top:1px solid #f2f0e933}.zt-about-capabilities li{display:grid;grid-template-columns:35px 1fr 20px;align-items:center;gap:12px;padding:17px 0;border-bottom:1px solid #f2f0e933;font-size:14px}.zt-about-capabilities li span{font:9px 'DM Mono',monospace;color:#a5a69e}.zt-about-capabilities li svg{color:var(--ab-gold)}
+.zt-about-end{background:var(--ab-ink);color:var(--ab-paper);padding:clamp(75px,10vw,145px) clamp(22px,8vw,130px)}.zt-about-end .zt-about-index{color:#a5a69e}.zt-about-end h2{font-size:clamp(3.8rem,9vw,9rem);line-height:.88;margin:35px 0 28px}.zt-about-end>p{color:#b6b6af;max-width:460px;font-size:14px;margin-bottom:30px}.zt-about-end>a{display:inline-flex;align-items:center;gap:28px;padding:16px 19px;background:var(--ab-gold);color:var(--ab-ink);text-decoration:none;font:11px 'DM Mono',monospace}
+@media(max-width:850px){.zt-about-founder{grid-template-columns:1fr;gap:55px}.zt-about-founder__visual{max-width:560px;width:90%}.zt-about-founder__copy{max-width:650px}.zt-about-belief{grid-template-columns:1fr;gap:30px}.zt-about-belief>p{max-width:500px}.zt-about-section-head{grid-template-columns:1fr;gap:25px}.zt-about-capabilities{grid-template-columns:1fr;gap:45px}}
+@media(max-width:560px){.zt-about-hero{min-height:560px;padding:100px 21px 22px}.zt-about-hero__top span:nth-child(2),.zt-about-hero__foot span:nth-child(2){display:none}.zt-about-hero__top,.zt-about-hero__foot{font-size:8px}.zt-about-hero__content{padding:75px 0}.zt-about-hero h1{font-size:clamp(3.7rem,15vw,5.4rem)}.zt-about-hero__content>p{font-size:14px}.zt-about-founder{padding:75px 22px}.zt-about-founder__visual{width:calc(100% - 14px)}.zt-about-founder__side-note{right:-20px;font-size:7px}.zt-about-founder__copy h2{font-size:3.3rem}.zt-about-belief,.zt-about-principles,.zt-about-capabilities,.zt-about-end{padding:75px 22px}.zt-about-belief h2{font-size:clamp(3rem,13vw,4.5rem)}.zt-about-section-head h2,.zt-about-capabilities h2{font-size:clamp(3rem,13vw,4.5rem)}.zt-about-principle{grid-template-columns:30px 1fr 20px;gap:12px;padding:23px 0}.zt-about-principle h3{font-size:1.25rem}.zt-about-principle p{grid-column:2/4;font-size:12px}.zt-about-principle>svg{grid-column:3;grid-row:1}.zt-about-end h2{font-size:clamp(3.6rem,15vw,5.8rem)}}
+@media(prefers-reduced-motion:reduce){.zt-about *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
