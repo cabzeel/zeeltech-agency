@@ -15,6 +15,7 @@ import Contact from './pages/contact/Contact'
 import NotFound from './pages/notfound/NotFound'
 import ZeeltechAdmin from './pages/zeeltechadmin/ZeeltechAdmin'
 import ScrollToTop from './components/ScrollToTop'
+import Legal from './pages/legal/Legal'
 
 export default function App() {
   const location = useLocation()
@@ -34,6 +35,9 @@ export default function App() {
           <Route path="/blog/:slug"        element={<BlogPost />} />
           <Route path="/pricing"           element={<Pricing />} />
           <Route path="/contact"           element={<Contact />} />
+          <Route path="/privacy"            element={<Legal />} />
+          <Route path="/terms"              element={<Legal />} />
+          <Route path="/cookies"             element={<Legal />} />
           <Route path='/admin'             element={<ZeeltechAdmin />} />
           <Route path="*"                  element={<NotFound />} />
         </Routes>
