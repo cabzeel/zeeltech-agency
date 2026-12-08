@@ -3,7 +3,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 const BASE = (import.meta.env.VITE_BACKEND_URL || '/api/v1').replace(/\/$/, '');
 
 async function api(path, token, { method = "GET", body, params } = {}) {
-  const normalizedPath = BASE.endsWith('/api/v1') && path.startsWith('/api/v1/') ? path.slice(7) : path;\n  let url = `${BASE}${normalizedPath}`;
+  const normalizedPath = BASE.endsWith('/api/v1') && path.startsWith('/api/v1/') ? path.slice(7) : path;
+  let url = `${BASE}${normalizedPath}`;
   if (params) {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v !== undefined));
     if ([...q].length) url += `?${q}`;
@@ -723,7 +724,9 @@ function ResourcePage({ resource, token, showToast }) {
                     <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                       {resource === "notifications" && !row.isRead && actionBtn("Read", () => markOneRead(row._id))}
                       {hasStatus && actionBtn("Status", () => setStatusModal(row))}
-                      {hasReply && actionBtn("Reply", () => setReplyModal(row), "success")}\n                      {hasReply && actionBtn("Note", () => setCrmModal({ record: row, mode: "note" }))}\n                      {hasReply && actionBtn("Follow-up", () => setCrmModal({ record: row, mode: "followup" }))}
+                      {hasReply && actionBtn("Reply", () => setReplyModal(row), "success")}
+                      {hasReply && actionBtn("Note", () => setCrmModal({ record: row, mode: "note" }))}
+                      {hasReply && actionBtn("Follow-up", () => setCrmModal({ record: row, mode: "followup" }))}
                       {FIELDS[resource] && resource !== "notifications" && actionBtn("Edit", () => setModal(row))}
                       {actionBtn("Del", () => handleDelete(row._id), "danger")}
                     </div>
