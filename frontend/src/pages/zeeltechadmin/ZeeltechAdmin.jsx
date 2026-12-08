@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-const BASE = 'https://zeeltech.vercel.app';
+const BASE = import.meta.env.VITE_BACKEND_URL || '/api/v1';
 
 async function api(path, token, { method = "GET", body, params } = {}) {
   let url = `${BASE}${path}`;
@@ -37,7 +37,7 @@ const COLS = {
   blogs:         ["title", "status", "isFeatured", "views", "readTime"],
   categories:    ["name", "type", "slug"],
   comments:      ["guestName", "guestEmail", "status", "likes"],
-  contacts:      ["name", "email", "subject", "status"],
+  contacts:      ["name", "email", "business", "service", "budget", "timeline", "status", "followUpAt"],
   notifications: ["title", "type", "isRead", "createdAt"],
   pricing:       ["name", "status", "isPopular", "order"],
   projects:      ["title", "clientName", "status", "isFeatured"],
@@ -78,6 +78,12 @@ const FIELDS = {
     { k: "name",    label: "Name",    type: "text",     req: true },
     { k: "email",   label: "Email",   type: "email",    req: true },
     { k: "phone",   label: "Phone",   type: "text" },
+    { k: "business", label: "Business", type: "text" },
+    { k: "service", label: "Requested service", type: "text" },
+    { k: "budget", label: "Budget", type: "text" },
+    { k: "timeline", label: "Timeline", type: "text" },
+    { k: "website", label: "Current website", type: "text" },
+    { k: "features", label: "Required features", type: "textarea", span: true },
     { k: "subject", label: "Subject", type: "text",     req: true, span: true },
     { k: "message", label: "Message", type: "textarea", req: true, span: true },
     { k: "status",  label: "Status",  type: "select",   opts: ["unread","read","replied","archived"] },
