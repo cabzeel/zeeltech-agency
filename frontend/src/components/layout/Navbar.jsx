@@ -9,6 +9,7 @@ const links = [
   { to: "/projects", label: "Selected work" },
   { to: "/about", label: "About" },
   { to: "/blog", label: "Insights" },
+  { to: "/pricing", label: "Pricing" },
 ];
 
 export default function Navbar() {
