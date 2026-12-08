@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft, FiArrowUpRight, FiExternalLink } from "react-icons/fi";
 import PageWrapper from "../../components/ui/PageWrapper";
+import "./ProjectDetail.css";
 
 const projects = {
   "zeeltech-hvac": {
