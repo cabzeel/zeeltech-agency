@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const { listMedia, createMedia, updateMedia, deleteMedia } = require('../controllers/mediaController');
+const { verifyToken } = require('../middleware/protect');
+const authorize = require('../middleware/authorize');
+router.get('/', verifyToken, authorize('media', 'read'), listMedia);
+router.post('/', verifyToken, authorize('media', 'create'), createMedia);
+router.put('/:id', verifyToken, authorize('media', 'update'), updateMedia);
+router.delete('/:id', verifyToken, authorize('media', 'delete'), deleteMedia);
+module.exports = router;

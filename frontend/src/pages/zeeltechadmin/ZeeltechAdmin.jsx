@@ -20,6 +20,7 @@ async function api(path, token, { method = "GET", body, params } = {}) {
 const SECTIONS = [
   { id: "dashboard",     label: "Dashboard",     icon: "▪" },
   { id: "blogs",         label: "Blogs",          icon: "▤", group: "Content" },
+  { id: "media",         label: "Media library",  icon: "▧", group: "Content" },
   { id: "categories",   label: "Categories",     icon: "◫", group: "Content" },
   { id: "comments",     label: "Comments",       icon: "◷", group: "Content" },
   { id: "projects",     label: "Projects",       icon: "◪", group: "Work" },
@@ -36,6 +37,7 @@ const SECTIONS = [
 
 const COLS = {
   blogs:         ["title", "status", "isFeatured", "views", "readTime"],
+  media:         ["name", "kind", "url", "altText", "createdAt"],
   categories:    ["name", "type", "slug"],
   comments:      ["guestName", "guestEmail", "status", "likes"],
   contacts:      ["name", "email", "business", "service", "budget", "timeline", "status", "followUpAt"],
@@ -51,6 +53,14 @@ const COLS = {
 };
 
 const FIELDS = {
+  media: [
+    { k: "name", label: "Asset name", type: "text", req: true },
+    { k: "url", label: "Public asset URL", type: "url", req: true, span: true },
+    { k: "kind", label: "Asset type", type: "select", opts: ["image", "video", "document"], req: true },
+    { k: "altText", label: "Alternative text", type: "text", span: true },
+    { k: "caption", label: "Caption / notes", type: "textarea", span: true },
+    { k: "tags", label: "Tags (comma-separated)", type: "text", span: true },
+  ],
   blogs: [
     { k: "title",      label: "Title",       type: "text",     req: true },
     { k: "slug",       label: "Slug",        type: "text",     hint: "auto-generated if empty" },
@@ -549,12 +559,13 @@ function ResourcePage({ resource, token, showToast }) {
   const [statusModal, setStatusModal] = useState(null);
   const [replyModal, setReplyModal] = useState(null);
   const [crmModal, setCrmModal] = useState(null);
+  const [revisionModal, setRevisionModal] = useState(null);
   const [newsletter, setNewsletter] = useState(false);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
 
   const EP = {
-    blogs: "/api/v1/blogs", categories: "/api/v1/categories", comments: "/api/v1/comments",
+    blogs: "/api/v1/blogs", media: "/api/v1/media", categories: "/api/v1/categories", comments: "/api/v1/comments",
     contacts: "/api/v1/contacts", notifications: "/api/v1/notifications", pricing: "/api/v1/pricing",
     projects: "/api/v1/projects", roles: "/api/v1/roles", services: "/api/v1/services",
     subscribers: "/api/v1/subscribers", team: "/api/v1/team", testimonials: "/api/v1/testimonials", users: "/api/v1/users",
@@ -618,6 +629,12 @@ function ResourcePage({ resource, token, showToast }) {
 
   const hasStatus = ["comments","contacts","testimonials"].includes(resource);
   const hasReply = resource === "contacts";
+
+  const openRevisions = async (record) => {
+    const r = await api(`/api/v1/blogs/${record._id}/revisions`, token);
+    if (r.success) setRevisionModal({ record, revisions: r.data || [] });
+    else showToast(r.message || "Could not load revisions", false);
+  };
 
   const actionBtn = (label, onClick, variant = "default") => {
     const styles = {
@@ -733,6 +750,7 @@ function ResourcePage({ resource, token, showToast }) {
                       {hasReply && actionBtn("Reply", () => setReplyModal(row), "success")}
                       {hasReply && actionBtn("Note", () => setCrmModal({ record: row, mode: "note" }))}
                       {hasReply && actionBtn("Follow-up", () => setCrmModal({ record: row, mode: "followup" }))}
+                      {resource === "blogs" && actionBtn("History", () => openRevisions(row))}
                       {FIELDS[resource] && resource !== "notifications" && actionBtn("Edit", () => setModal(row))}
                       {actionBtn("Del", () => handleDelete(row._id), "danger")}
                     </div>
@@ -755,6 +773,13 @@ function ResourcePage({ resource, token, showToast }) {
       {replyModal && <ReplyModal record={replyModal} onClose={() => setReplyModal(null)} onDone={load} token={token} toast={showToast} />}
       {crmModal && <ContactWorkflowModal record={crmModal.record} mode={crmModal.mode} onClose={() => setCrmModal(null)} onDone={load} token={token} toast={showToast} />}
       {newsletter && <NewsletterModal onClose={() => setNewsletter(false)} token={token} toast={showToast} />}
+      {revisionModal && <Modal title={`Revision history · ${revisionModal.record.title}`} onClose={() => setRevisionModal(null)} wide>
+        {revisionModal.revisions.length === 0 ? <p style={{ color: T.textMid }}>No saved revisions yet. Revisions are created when content is edited.</p> : revisionModal.revisions.slice().reverse().map((revision, index) => <article key={`${revision.editedAt}-${index}`} style={{ borderBottom: `1px solid ${T.border}`, padding: "14px 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><strong style={{ color: T.text }}>{revision.title}</strong><small style={{ color: T.textDim }}>{new Date(revision.editedAt).toLocaleString()}</small></div>
+          <p style={{ color: T.textMid, fontSize: 12, lineHeight: 1.6 }}>{revision.excerpt}</p>
+          <details><summary style={{ color: T.gold, cursor: "pointer", fontSize: 12 }}>View saved content</summary><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: T.textMid, fontSize: 12, lineHeight: 1.6 }}>{revision.content}</pre></details>
+        </article>)}
+      </Modal>}
     </div>
   );
 }
