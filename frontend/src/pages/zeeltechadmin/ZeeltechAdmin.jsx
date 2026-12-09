@@ -636,6 +636,16 @@ function ResourcePage({ resource, token, showToast }) {
     else showToast(r.message || "Could not load revisions", false);
   };
 
+  const restoreRevision = async (revision) => {
+    if (!revisionModal || !window.confirm("Restore this saved version? The current content will be saved as a new revision.")) return;
+    const r = await api(`/api/v1/blogs/${revisionModal.record._id}/revisions/${revision._id}/restore`, token, { method: "POST" });
+    if (r.success) {
+      showToast("Revision restored");
+      setRevisionModal(null);
+      load();
+    } else showToast(r.message || "Could not restore revision", false);
+  };
+
   const actionBtn = (label, onClick, variant = "default") => {
     const styles = {
       default: { border: `1px solid ${T.border}`, bg: "transparent", color: T.textMid, hoverBorder: T.gold, hoverColor: T.text },
@@ -778,6 +788,7 @@ function ResourcePage({ resource, token, showToast }) {
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><strong style={{ color: T.text }}>{revision.title}</strong><small style={{ color: T.textDim }}>{new Date(revision.editedAt).toLocaleString()}</small></div>
           <p style={{ color: T.textMid, fontSize: 12, lineHeight: 1.6 }}>{revision.excerpt}</p>
           <details><summary style={{ color: T.gold, cursor: "pointer", fontSize: 12 }}>View saved content</summary><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: T.textMid, fontSize: 12, lineHeight: 1.6 }}>{revision.content}</pre></details>
+          <button type="button" onClick={() => restoreRevision(revision)} style={{ marginTop: 10, border: `1px solid ${T.gold}`, background: "transparent", color: T.gold, padding: "7px 12px", cursor: "pointer", fontSize: 11 }}>Restore this version</button>
         </article>)}
       </Modal>}
     </div>

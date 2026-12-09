@@ -114,3 +114,28 @@ exports.deleteBlog = async (req, res, next) => {
     res.status(200).json({ success: true, message: 'Blog deleted successfully' });
   } catch (error) { next(error); }
 };
+
+
+exports.restoreBlogRevision = async (req, res, next) => {
+  try {
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) { const e = new Error('Blog not found'); e.statusCode = 404; return next(e); }
+    const revision = blog.revisions.id(req.params.revisionId);
+    if (!revision) { const e = new Error('Revision not found'); e.statusCode = 404; return next(e); }
+
+    blog.revisions.push({
+      title: blog.title, excerpt: blog.excerpt, content: blog.content,
+      coverImage: blog.coverImage, editedBy: req.user._id, editedAt: new Date()
+    });
+    if (blog.revisions.length > 20) blog.revisions.shift();
+
+    blog.title = revision.title;
+    blog.excerpt = revision.excerpt;
+    blog.content = revision.content;
+    blog.coverImage = revision.coverImage;
+    blog.readTime = calcReadTime(revision.content || '');
+    await blog.save();
+
+    res.status(200).json({ success: true, message: 'Revision restored', data: blog });
+  } catch (error) { next(error); }
+};

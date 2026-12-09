@@ -11,26 +11,7 @@ dotenv.config();
 
 const app = express();
 
-connectDB().then(() => {
-  const Blog = require('./src/models/Blog');
-  const publishScheduledBlogs = async () => {
-    try {
-      const now = new Date();
-      const due = await Blog.find({ status: 'scheduled', scheduledAt: { $lte: now } }).select('_id');
-      for (const item of due) {
-        await Blog.updateOne(
-          { _id: item._id, status: 'scheduled', scheduledAt: { $lte: now } },
-          { $set: { status: 'published', publishedAt: now }, $unset: { scheduledAt: 1 } }
-        );
-      }
-    } catch (error) {
-      console.error('[blog scheduler] Publication check failed:', error.message);
-    }
-  };
-  publishScheduledBlogs();
-  const publishTimer = setInterval(publishScheduledBlogs, 60 * 1000);
-  publishTimer.unref?.();
-}).catch(error => console.error('[blog scheduler] Database startup failed:', error.message));
+connectDB().catch(error => console.error('[database] Startup failed:', error.message));
 
 // ─── Core Middleware ────────────────────────────────────────────────────────
 app.use(express.json({ limit: '10mb' }));
@@ -46,6 +27,7 @@ app.use('/api/v1/roles',         require('./src/routes/roleRoutes'));
 app.use('/api/v1/categories',    require('./src/routes/categoryRoutes'));
 app.use('/api/v1/blogs',         require('./src/routes/blogRoutes'));
 app.use('/api/v1/media',         require('./src/routes/mediaRoutes'));
+app.use('/api/v1/internal',      require('./src/routes/internalRoutes'));
 app.use('/api/v1/comments',      require('./src/routes/commentRoutes'));
 app.use('/api/v1/contacts',      require('./src/routes/contactRoutes'));
 app.use('/api/v1/notifications', require('./src/routes/notificationRoutes'));
