@@ -122,6 +122,10 @@ exports.restoreBlogRevision = async (req, res, next) => {
     if (!blog) { const e = new Error('Blog not found'); e.statusCode = 404; return next(e); }
     const revision = blog.revisions.id(req.params.revisionId);
     if (!revision) { const e = new Error('Revision not found'); e.statusCode = 404; return next(e); }
+    const restored = {
+      title: revision.title, excerpt: revision.excerpt,
+      content: revision.content, coverImage: revision.coverImage
+    };
 
     blog.revisions.push({
       title: blog.title, excerpt: blog.excerpt, content: blog.content,
@@ -129,11 +133,11 @@ exports.restoreBlogRevision = async (req, res, next) => {
     });
     if (blog.revisions.length > 20) blog.revisions.shift();
 
-    blog.title = revision.title;
-    blog.excerpt = revision.excerpt;
-    blog.content = revision.content;
-    blog.coverImage = revision.coverImage;
-    blog.readTime = calcReadTime(revision.content || '');
+    blog.title = restored.title;
+    blog.excerpt = restored.excerpt;
+    blog.content = restored.content;
+    blog.coverImage = restored.coverImage;
+    blog.readTime = calcReadTime(restored.content || '');
     await blog.save();
 
     res.status(200).json({ success: true, message: 'Revision restored', data: blog });
